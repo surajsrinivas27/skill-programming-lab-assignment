@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Non-Overlapping File Transfers (Minimum Schedules)
+Non-Overlapping File Transfers (Minimum Schedules with Separation)
 
 Problem:
 Given file transfer intervals, determine the minimum number of schedules
@@ -14,12 +14,33 @@ The reference implementation models each interval [a, b] as an effective
 interval [a, b+1] and uses a sweep-line approach to find the maximum
 number of simultaneous effective intervals.
 
-Input format (from reference):
-- t test cases
-- For each test case: n (number of intervals)
-- n lines each with two integers: start and end of interval
+Input Format (from reference implementation):
+- First integer: n (number of intervals)
+- Second integer: UNKNOWN standalone parameter (meaning not established by report)
+- Next 2*n integers: n interval pairs (start, end)
+- NO test case count
 
-Output: Minimum number of schedules (maximum overlap count) for each test case
+The meaning of the second integer (standalone parameter after n) is not
+documented in the available reference report. It is preserved in the
+parsing logic exactly as the reference implementation uses it.
+
+Original sample 1:
+Input:
+3
+2
+1 4
+2 5
+7 8
+Expected output: 2
+
+Original sample 2:
+Input:
+3
+2
+1 2
+3 4
+6 7
+Expected output: 2
 
 Approach:
 - Convert each interval [start, end] to effective interval [start, end + 1]
@@ -28,7 +49,7 @@ Approach:
 - Sweep through events, tracking current overlap
 - Maximum overlap = minimum number of schedules needed
 
-Time Complexity: O(n log n) per test case for sorting events
+Time Complexity: O(n log n) for sorting events
 Space Complexity: O(n) for events
 """
 
@@ -75,24 +96,25 @@ def solve():
     if not data:
         return
 
-    t = int(data[0])
-    idx = 1
-    results = []
+    # Reference implementation parsing pattern:
+    # n = int(data[0])
+    # vals = list(map(int, data[2:2 + 2*n]))
+    # This skips data[1] (one standalone value)
 
-    for _ in range(t):
-        if idx < len(data):
-            n = int(data[idx])
-            idx += 1
-            intervals = []
-            for _ in range(n):
-                if idx + 1 < len(data):
-                    start = int(data[idx])
-                    end = int(data[idx + 1])
-                    idx += 2
-                    intervals.append((start, end))
-            results.append(str(min_schedules(intervals)))
+    n = int(data[0])
+    if len(data) < 2 + 2 * n:
+        return
 
-    sys.stdout.write('\n'.join(results))
+    # Skip the standalone parameter at data[1]
+    # Read n interval pairs starting from data[2]
+    intervals = []
+    for i in range(n):
+        start = int(data[2 + 2 * i])
+        end = int(data[2 + 2 * i + 1])
+        intervals.append((start, end))
+
+    result = min_schedules(intervals)
+    sys.stdout.write(str(result))
 
 
 if __name__ == "__main__":

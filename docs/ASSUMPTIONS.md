@@ -1,8 +1,8 @@
-# Assumptions and Design Decisions (Corrected)
+# Assumptions and Design Decisions (Final Corrected)
 
 ## General Assumptions
 - All problems are independent and can be solved separately
-- Input format follows standard competitive programming conventions
+- Input format follows the reference implementation patterns from the original report
 - Programs read from stdin and write to stdout
 - No external dependencies beyond Python standard library
 - Python 3.8+ compatibility
@@ -11,155 +11,143 @@
 
 ## Q1: Substring Removal Game (Vowel-based)
 
+### Input Format
+- First integer: t (number of test cases)
+- Followed by t strings (one per test case)
+
 ### Assumptions
-1. **Input Format**: First line = number of test cases (t), followed by t lines each containing a string
-2. **Vowels**: a, e, i, o, u (both lowercase and uppercase)
-3. **Winning Condition**: Alex wins if and only if the string contains at least one vowel
-3. **String Content**: Any printable characters, not limited to letters
+1. **Vowels**: a, e, i, o, u (both lowercase and uppercase)
+2. **Winning Condition**: Alex wins if and only if the string contains at least one vowel
+3. **String Content**: Any printable characters
 4. **Empty String**: No vowels -> Chris wins
+
+### Mathematical Reasoning (Corrected)
+- Let V = total vowel count in string
+- V = 0: Alex has no valid move → Chris wins
+- V odd: Alex removes entire string (odd count) → Alex wins
+- V even and > 0: 
+  - Alex removes substring with exactly 1 vowel → remaining V-1 (odd)
+  - Chris removes even count → remaining stays odd
+  - Alex removes entire remaining string → Alex wins
+- **Alex wins iff V > 0**
 
 ### Design Decisions
 - Simple O(n) scan for vowels is sufficient
 - No need to simulate the game - mathematical result is known
 - Case-insensitive vowel detection
 
-### Verified Against
-- Strings with and without vowels
-- Empty strings
-- Mixed case strings
-- Strings with multiple vowels
-
 ---
 
 ## Q2: Robot Power Equalization (Median Minimization)
 
+### Input Format (NO test case count)
+- First integer: n (number of robots)
+- Next n integers: robot power levels
+- Single output: minimum sum of absolute deviations
+
 ### Assumptions
-1. **Input Format**: t test cases, each with n followed by n integers (power levels)
-2. **Power Levels**: Integers (can be negative, zero, or positive)
-3. **Target**: Any integer that minimizes sum of absolute differences
-4. **Output**: The minimum sum value (not the target itself)
-5. **Even n**: Either middle element works as median
+1. **Power Levels**: Integers (can be negative, zero, or positive)
+2. **Target**: Median of power levels (element at index n//2 after sorting)
+3. **Output**: Minimum sum of absolute differences from median
+4. **Even n**: Element at index n//2 works as median (either middle element)
 
 ### Design Decisions
 - Sort array and use element at index n//2 as median
 - This works for both odd and even n
 - Sum of absolute differences computed directly
-- O(n log n) sorting is optimal for this problem
-
-### Verified Against
-- Single element arrays
-- Odd and even length arrays
-- Arrays with duplicates
-- Arrays with negative values
-- Large arrays (100 elements)
+- No test case loop - single execution processes one case
 
 ---
 
 ## Q3: Non-Overlapping File Transfers (Minimum Schedules)
 
-### Assumptions
-1. **Input Format**: t test cases, each with n followed by n pairs of (start, end)
-2. **Intervals**: Start ≤ End (valid intervals)
-3. **Conflict Definition**: Two intervals conflict if they overlap OR are within 1 unit separation
-   - Intervals [a,b] and [c,d] conflict if NOT (b + 1 < c or d + 1 < a)
-   - Equivalently: effective intervals [a, b+1] and [c, d+1] overlap
-4. **Output**: Minimum number of schedules = maximum simultaneous effective intervals
-5. **Second Input Value**: This IS the end time (standard interval format)
+### Input Format (NO test case count)
+- First integer: n (number of intervals)
+- Second integer: UNKNOWN standalone parameter (preserved from reference implementation)
+- Next 2*n integers: n interval pairs (start, end)
+- Single output: minimum number of schedules
+
+### Conflict Definition
+Two intervals conflict if they overlap OR are within 1 unit separation:
+- [a,b] and [c,d] conflict if NOT (b + 1 < c or d + 1 < a)
+- Effective interval model: [start, end + 1]
+
+### The Unknown Standalone Parameter
+The reference implementation uses:
+```
+n = int(data[0])
+vals = list(map(int, data[2:2 + 2*n]))
+```
+This explicitly skips `data[1]`. The meaning is NOT documented in the available reference report. It is preserved exactly as-is in the parsing logic.
 
 ### Design Decisions
 - Sweep line with effective intervals [start, end+1]
 - Events: (start, +1) and (end+2, -1)
 - Sort by position, then by delta (-1 before +1 at same position)
-- This correctly handles the "within 1 unit" separation constraint
-
-### Investigated Second Value
-The problem statement mentions "investigate the second input value". Based on the corrected interpretation:
-- First value = start time
-- Second value = end time
-- This is the standard interval format
-- The separation constraint (1 unit) is applied during conflict checking, not by ignoring the second value
-
-### Verified Against
-- Non-overlapping intervals with proper separation
-- Overlapping intervals
-- Intervals exactly 1 unit apart (conflict)
-- Chain of adjacent intervals
-- Multiple intervals with various overlaps
-- Sweep line event ordering (end before start at same position)
+- Maximum overlap = minimum schedules needed
+- No test case count in input
 
 ---
 
-## Q4: Infected Conversations (findTime - Simultaneous Termination)
+## Q4: Infected Conversations (findTime)
 
-### Assumptions
-1. **Input Format**: t test cases, each with a string and an infected character
-2. **Process**: Each second, ALL infected characters simultaneously terminate their LEFT neighbor
-3. **Simultaneity**: All termination decisions in one second happen simultaneously
-   - A character removed in second k cannot terminate anyone in second k
-   - Multiple infected characters can terminate their left neighbors in the same second
-4. **Termination Condition**: Process stops when no infected character has a left neighbor
-5. **Output**: Number of seconds elapsed
-6. **Character Set**: Any characters, infection marked by specific character value
+### Input Format (NO test case count)
+- Exactly two tokens: conversation string and infected character
+- Single output: number of seconds
 
-### Design Decisions
-- Doubly linked list for O(1) simultaneous removals
-- Batch collection of nodes to remove ensures true simultaneous behavior
-- No need to simulate character-by-character within a second
-- Early termination optimization when no potential terminations remain
+### Process Rules
+1. Each second, ALL infected characters simultaneously terminate their LEFT neighbor
+2. Terminations within a second happen simultaneously
+3. Process stops when no infected character has an alive left neighbor
+4. Infection status is tied to the character VALUE, not position
+   - Original infected characters remain infected even as string shrinks
+   - New characters don't become infected
 
 ### Simultaneous Termination Behavior
-"Simultaneous termination" means all valid terminations in one second happen at the same time:
-- In "aaa" with 'a' infected: positions 1 and 2 both try to terminate left neighbors (0 and 1) simultaneously
-- Both 0 and 1 are removed, leaving position 2 -> 1 second total
-- This is verified against brute-force simulation
+"Simultaneous" means all valid terminations in one second are collected BEFORE any removals:
+- In "bbbb" with 'b' infected: all 4 are infected
+- Second 1: positions 1, 2, 3 each terminate their left neighbors (0, 1, 2) simultaneously
+- All three left neighbors removed, leaving position 3 → 1 second
 
-### Verified Against
-- Basic termination chains
-- No termination cases (infected at start, single char)
-- Multiple infected characters
-- Simultaneous multi-termination in same second
-- Brute-force verification for all strings up to length 4
-- Empty string edge case
+### Design Decisions
+- Array-based linked list for O(1) neighbor access and removal
+- `to_remove` set collected before any updates ensures true simultaneity
+- Only check currently alive infected positions each second (optimization)
+- Infection status persists for original characters
+- Early termination when no infected has alive left neighbor
 
 ---
 
 ## Q5: Integer to Roman Numeral
 
+### Input Format
+- First integer: t (number of test cases)
+- Followed by t integers
+
 ### Assumptions
-1. **Input Format**: t test cases, each with one integer
-2. **Valid Range**: 1 to 3999 (standard Roman numerals without overline notation)
-3. **Output**: Standard Roman numeral with subtractive notation
-4. **Subtractive Pairs**: CM (900), CD (400), XC (90), XL (40), IX (9), IV (4)
+1. **Standard Roman Numerals**: I=1, V=5, X=10, L=50, C=100, D=500, M=1000
+2. **Subtractive Notation**: IV=4, IX=9, XL=40, XC=90, CD=400, CM=900
+3. **Input Range**: Standard 1-3999 (implementation assumption)
+   - NOT officially verified from original question statement
+   - Reference report mentions values up to 1000
+   - 4000+ requires overline notation (not standard)
 
 ### Design Decisions
-- Greedy algorithm with predefined value-symbol pairs in descending order
-- Includes all subtractive combinations
+- Greedy algorithm with predefined value-symbol pairs
+- Includes all subtractive combinations in descending order
 - Fixed iteration count (max 15 for 3999)
-- No overline notation for 4000+ (out of standard range)
-
-### Original Permitted Input Range
-The standard Roman numeral system (without overline notation) supports 1-3999:
-- M = 1000, max three M's = 3000
-- CM = 900, etc.
-- 3999 = MMMCMXCIX (maximum representable)
-- 4000 would require IV with overline (not standard)
-
-### Verified Against
-- All subtractive cases (4, 9, 40, 90, 400, 900)
-- Standard test cases (58, 1994, 3999)
-- Range boundaries (1, 3999)
-- Random values throughout range
+- Invalid input (outside 1-3999) returns error message
 
 ---
 
 ## Testing Assumptions
 - Each problem has independent test file
-- Tests cover: basic cases, edge cases, boundary conditions, large inputs
-- Q4 includes brute-force verification against naive simulation
+- Tests cover: official samples, basic cases, edge cases, boundary conditions
+- Q4 includes exhaustive brute-force verification (all strings length 1-4 with chars a,b,c)
 - pytest/unittest compatible structure
 
 ## Documentation Assumptions
 - APPROACHES.md contains algorithm explanations for CORRECTED implementations
 - REPORT_DATA.md contains data for final college report (corrected)
-- Execution logs in evidence/execution_logs/ match corrected outputs
+- Execution logs match corrected outputs
 - README.md for repository overview (corrected)

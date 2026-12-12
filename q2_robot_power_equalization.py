@@ -7,8 +7,13 @@ Given power levels of n robots, find a target power level such that
 the sum of absolute differences from this target is minimized.
 The optimal target is the median of the power levels.
 
-Input: Number of test cases, each with n followed by n integers
-Output: Minimum sum of absolute deviations from median for each test case
+Input Format (from reference report):
+- First integer: n, number of robots
+- Next n integers: robot power levels
+- Print one minimum sum of absolute deviations
+- NO test case count
+
+Output: Minimum sum of absolute deviations from median
 
 Approach:
 - Sort the array of power levels
@@ -18,7 +23,7 @@ Approach:
   we can use either middle element
 - Calculate sum of |power[i] - median| for all i
 
-Time Complexity: O(n log n) per test case for sorting
+Time Complexity: O(n log n) for sorting
 Space Complexity: O(n) for storing the array
 """
 
@@ -57,19 +62,14 @@ def solve():
     if not data:
         return
 
-    t = int(data[0])
-    idx = 1
-    results = []
+    # Input format: n followed by n integers (NO test case count)
+    n = int(data[0])
+    if len(data) < n + 1:
+        return
 
-    for _ in range(t):
-        if idx < len(data):
-            n = int(data[idx])
-            idx += 1
-            powers = list(map(int, data[idx:idx + n]))
-            idx += n
-            results.append(str(min_operations_to_equalize(powers)))
-
-    sys.stdout.write('\n'.join(results))
+    powers = list(map(int, data[1:1 + n]))
+    result = min_operations_to_equalize(powers)
+    sys.stdout.write(str(result))
 
 
 if __name__ == "__main__":

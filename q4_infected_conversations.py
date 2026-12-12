@@ -3,54 +3,44 @@
 Infected Conversations (findTime)
 
 Problem:
-Given a string representing a conversation, where one character is "infected"
-and can terminate its left neighbor under specific rules.
-Each second, all valid termination decisions happen simultaneously.
-Simulate until no further termination can happen.
-Return the elapsed number of seconds.
+Given a string representing a conversation and an infected character,
+simulate a process where each second, all infected characters simultaneously
+terminate their left neighbor. Terminations within a second happen
+simultaneously. Return the number of seconds until no more terminations
+can occur.
 
-Input format (from reference):
-- t test cases
-- For each test case: a string s and an infected character c
-  (format may vary - investigate reference implementation)
+Input Format (from reference implementation):
+- Exactly two tokens: conversation string and infected character
+- NO test case count
+- Each execution processes one test case
 
-The reference implementation:
-- Builds a linked list of characters
-- Each character has an "infected" status
-- At each time step, simultaneously check all characters
-- If a character is infected, it terminates its left neighbor
-- After all terminations in a step, update the string
-- Count seconds until no more changes
+Examples:
+Input: bbbb b
+Output: 1
 
-Approach:
-- Use a doubly linked list for efficient simultaneous removals
-- At each second, identify all characters that will be removed
-- Remove them simultaneously
-- Continue until no removals occur
-- Return the number of seconds elapsed
+Input: abcd e
+Output: 0
 
-Time Complexity: O(n * t) where n is string length, t is number of seconds
-Space Complexity: O(n) for linked list
+Input: abcdaed d
+Output: 3
+
+Optimized Approach (O(n) target):
+- Use previous and next index arrays for O(1) neighbor access
+- Alive status array to track removed characters
+- List of currently infected positions
+- Simultaneous removal decisions collected before updates
+- This avoids O(n) scans per second by only checking active infected positions
+
+Time Complexity: O(n) total processing where supported by algorithm
+Space Complexity: O(n) for index arrays and status tracking
 """
 
 import sys
 
 
-class Node:
-    """Doubly linked list node for efficient simultaneous removal."""
-    __slots__ = ('char', 'infected', 'prev', 'next', 'removed')
-
-    def __init__(self, char: str, infected: bool = False):
-        self.char = char
-        self.infected = infected
-        self.prev = None
-        self.next = None
-        self.removed = False
-
-
 def find_time(s: str, infected_char: str) -> int:
     """
-    Simulate simultaneous termination process.
+    Simulate simultaneous termination process efficiently.
 
     Args:
         s: Input string representing conversation
@@ -59,61 +49,67 @@ def find_time(s: str, infected_char: str) -> int:
     Returns:
         Number of seconds until no more terminations possible
     """
-    if not s:
+    n = len(s)
+    if n == 0:
         return 0
 
-    # Build doubly linked list
-    nodes = [Node(c, c == infected_char) for c in s]
-    for i in range(len(nodes)):
-        if i > 0:
-            nodes[i].prev = nodes[i - 1]
-        if i < len(nodes) - 1:
-            nodes[i].next = nodes[i + 1]
+    # Initialize arrays
+    # prev[i] = index of left neighbor, -1 if none
+    # next[i] = index of right neighbor, -1 if none
+    # alive[i] = whether character at index i is still alive
+    # infected[i] = whether character at index i is infected
+    prev = [i - 1 for i in range(n)]
+    nxt = [i + 1 if i + 1 < n else -1 for i in range(n)]
+    alive = [True] * n
+    infected = [c == infected_char for c in s]
 
-    head = nodes[0]
+    # Current set of infected positions
+    current_infected = [i for i in range(n) if infected[i]]
+
     seconds = 0
 
     while True:
-        # Find all nodes to be removed this second (simultaneous)
-        to_remove = []
-        current = head
+        # Find all positions to remove this second (simultaneous)
+        to_remove = set()
 
-        while current:
-            # A node can be terminated if its right neighbor is infected
-            # and it hasn't been removed yet
-            if current.next and current.next.infected and not current.removed:
-                to_remove.append(current)
-            current = current.next
+        # Only check currently infected positions for potential terminations
+        for pos in current_infected:
+            left = prev[pos]
+            if left != -1 and alive[left]:
+                to_remove.add(left)
 
-        # If no removals this second, we're done
         if not to_remove:
             break
 
-        # Simultaneously remove all marked nodes
-        for node in to_remove:
-            node.removed = True
-            # Update linked list pointers
-            if node.prev:
-                node.prev.next = node.next
-            if node.next:
-                node.next.prev = node.prev
-            # If removing head, update head
-            if node is head:
-                head = node.next
+        # Simultaneously remove all marked positions
+        for pos in to_remove:
+            alive[pos] = False
+            # Update linked list: connect left and right neighbors
+            left = prev[pos]
+            right = nxt[pos]
+            if left != -1:
+                nxt[left] = right
+            if right != -1:
+                prev[right] = left
+
+        # Update infected positions: keep only alive infected
+        # Note: infection status persists through removals
+        # The infected characters themselves don't change, only their neighbors
+        new_infected = []
+        for pos in current_infected:
+            if alive[pos]:
+                new_infected.append(pos)
+        current_infected = new_infected
 
         seconds += 1
 
-        # Optimization: if only one node left or no infected nodes can terminate,
-        # we can break early
-        # Check if any infected node has a left neighbor
-        current = head
+        # Early termination: if no alive infected has an alive left neighbor
         has_potential = False
-        while current:
-            if current.infected and current.prev and not current.prev.removed:
+        for pos in current_infected:
+            left = prev[pos]
+            if left != -1 and alive[left]:
                 has_potential = True
                 break
-            current = current.next
-
         if not has_potential:
             break
 
@@ -126,37 +122,15 @@ def solve():
     if not data:
         return
 
-    # Input format assumption:
-    # t test cases
-    # For each test case: string and infected character
-    # Format could be: n string infected_char or just string infected_char
-    # We'll try to parse flexibly
+    # Input format: exactly two tokens - string and infected character
+    if len(data) < 2:
+        return
 
-    t = int(data[0])
-    idx = 1
-    results = []
+    s = data[0]
+    infected_char = data[1]
 
-    for _ in range(t):
-        if idx < len(data):
-            # Try to parse - could be string then char, or n string char
-            # If next token is a single char and the one after doesn't exist
-            # or looks like next test case, handle appropriately
-
-            # Heuristic: if the remaining tokens for this test case
-            # suggest a string + char format
-            s = data[idx]
-            idx += 1
-
-            infected_char = 'a'  # default
-            if idx < len(data):
-                # Check if this looks like an infected char (single char)
-                if len(data[idx]) == 1:
-                    infected_char = data[idx]
-                    idx += 1
-
-            results.append(str(find_time(s, infected_char)))
-
-    sys.stdout.write('\n'.join(results))
+    result = find_time(s, infected_char)
+    sys.stdout.write(str(result))
 
 
 if __name__ == "__main__":

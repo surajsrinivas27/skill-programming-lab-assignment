@@ -85,6 +85,21 @@ def test_random_values():
     print("Random value tests passed")
 
 
+def test_up_to_1000():
+    """Test values up to 1000 (mentioned in reference report)."""
+    test_cases = {
+        100: "C",
+        500: "D",
+        900: "CM",
+        1000: "M",
+    }
+
+    for num, expected in test_cases.items():
+        assert int_to_roman(num) == expected, f"Failed for {num}: got {int_to_roman(num)}, expected {expected}"
+
+    print("Up to 1000 tests passed")
+
+
 def run_all_tests():
     """Run all tests."""
     test_basic()
@@ -93,6 +108,7 @@ def run_all_tests():
     test_powers_of_ten()
     test_range_boundaries()
     test_random_values()
+    test_up_to_1000()
     print("\nAll Q5 tests passed!")
 
 

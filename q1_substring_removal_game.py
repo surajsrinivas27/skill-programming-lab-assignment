@@ -13,14 +13,21 @@ Two players, Alex and Chris, play a game on a string.
 Input: Number of test cases followed by strings (one per test case)
 Output: "Alex" or "Chris" for each test case
 
-Approach:
-- If the string has no vowels, Alex cannot make a move -> Chris wins
-- If the string has at least one vowel, Alex can always win by removing
-  a single vowel (substring of length 1 with odd=1 vowel)
-  This leaves an even number of vowels for Chris, and the game reduces
-  to a state where Alex can always respond to maintain winning position.
+Correct Mathematical Reasoning:
+- Let V be the total number of vowels in the string.
+- If V == 0: Alex has no valid move (cannot remove substring with odd vowel count).
+  Chris wins immediately.
+- If V is odd: Alex can remove the ENTIRE string in one move (odd vowel count).
+  Alex wins immediately.
+- If V is even and V > 0:
+  - Alex removes a substring containing EXACTLY ONE vowel (odd=1).
+  - Remaining vowel count = V - 1, which is ODD.
+  - Chris must remove a substring with EVEN vowel count.
+  - After Chris's move, remaining vowel count stays ODD (odd - even = odd).
+  - Alex can then remove the ENTIRE remaining string (odd vowel count).
+  - Alex wins.
 
-Key insight: Alex wins iff there is at least one vowel in the string.
+Key insight: Alex wins if and only if V > 0 (string contains at least one vowel).
 Vowels are: a, e, i, o, u (both lowercase and uppercase)
 
 Time Complexity: O(n) per test case where n is string length

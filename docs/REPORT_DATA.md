@@ -1,4 +1,4 @@
-# College Report Data - Skill Programming Lab Assignment (Corrected)
+# College Report Data - Skill Programming Lab Assignment (Final Corrected)
 
 ## Student Information
 - **Name**: Suraj S
@@ -15,13 +15,13 @@
 
 ## Problems Solved Table
 
-| # | Problem Title | Source File | Algorithm | Time Complexity | Space Complexity |
-|---|---------------|-------------|-----------|-----------------|------------------|
-| 1 | Substring Removal Game (Vowel-based) | q1_substring_removal_game.py | Direct Character Check | O(n) | O(1) |
-| 2 | Robot Power Equalization (Median) | q2_robot_power_equalization.py | Sort + Median Minimization | O(n log n) | O(n) |
-| 3 | Non-Overlapping File Transfers (Min Schedules) | q3_file_transfers.py | Sweep Line with Effective Intervals | O(n log n) | O(n) |
-| 4 | Infected Conversations (findTime) | q4_infected_conversations.py | Linked List + Simultaneous Batch | O(n * t) | O(n) |
-| 5 | Integer to Roman Numeral | q5_roman_numerals.py | Greedy Value Subtraction | O(1) | O(1) |
+| # | Problem Title | Source File | Algorithm | Time Complexity | Space Complexity | Input Format |
+|---|---------------|-------------|-----------|-----------------|------------------|--------------|
+| 1 | Substring Removal Game | q1_substring_removal_game.py | Direct Vowel Check | O(n) | O(1) | t + t strings |
+| 2 | Robot Power Equalization | q2_robot_power_equalization.py | Median Minimization | O(n log n) | O(n) | n + n ints (no t) |
+| 3 | Non-Overlapping File Transfers | q3_file_transfers.py | Sweep Line + Effective Intervals | O(n log n) | O(n) | n + unknown + 2n ints (no t) |
+| 4 | Infected Conversations (findTime) | q4_infected_conversations.py | Array Linked List + Batch | O(n) | O(n) | string + infected_char (no t) |
+| 5 | Integer to Roman Numeral | q5_roman_numerals.py | Greedy Value Subtraction | O(1) | O(1) | t + t integers |
 
 ---
 
@@ -36,10 +36,19 @@ Two players, Alex and Chris, play a game on a string.
 - Alex wins if and only if the string contains at least one vowel.
 
 ### Approach and Logic
-The game has a simple mathematical solution: Alex wins if and only if the input string contains at least one vowel (a, e, i, o, u, case-insensitive). If the string has no vowels, Alex cannot make any valid move on the first turn and loses. If there is at least one vowel, Alex can always win by removing a single vowel character (a substring with exactly 1 vowel = odd), leaving an even number of vowels for Chris, and maintaining a winning position through induction.
+The game has a simple mathematical solution based on total vowel count V:
+- **V = 0**: Alex has no valid move (cannot remove substring with odd vowel count). Chris wins immediately.
+- **V is odd**: Alex removes the ENTIRE string in one move (odd vowel count). Alex wins immediately.
+- **V is even and V > 0**: 
+  - Alex removes a substring with EXACTLY ONE vowel (odd=1).
+  - Remaining vowel count = V - 1 (ODD).
+  - Chris must remove an even-vowel substring.
+  - After Chris's move: remaining = odd - even = ODD.
+  - Alex removes the entire remaining string (odd vowel count). Alex wins.
+- **Conclusion**: Alex wins iff V > 0 (string contains at least one vowel).
 
 ### Algorithm Explanation
-1. Scan the string for any vowel character
+1. Scan the string for any vowel character (a, e, i, o, u, case-insensitive)
 2. If found: output "Alex"
 3. If not found: output "Chris"
 
@@ -58,20 +67,16 @@ def substring_removal_game(s: str) -> str:
     return "Alex" if any(c in VOWELS for c in s) else "Chris"
 ```
 
-### Test Input
+### Test Input (Official)
 ```
-5
-hello
-world
-rhythm
-abc
-xyz
+3
+lgzpc
+lchxlo
+xrwzg
 ```
 
 ### Expected Output
 ```
-Alex
-Alex
 Chris
 Alex
 Chris
@@ -79,8 +84,6 @@ Chris
 
 ### Actual Program Output
 ```
-Alex
-Alex
 Chris
 Alex
 Chris
@@ -102,10 +105,11 @@ Given power levels of n robots, find a target power level such that the sum of a
 The median minimizes the sum of absolute deviations (L1 norm). For a sorted array, the median is the middle element (index n//2). For even-length arrays, either middle element works. The minimum sum is the sum of absolute differences from this median.
 
 ### Algorithm Explanation
-1. Sort the array of power levels
-2. Find median = array[n // 2]
-3. Calculate sum of |power[i] - median| for all i
-4. Return the sum
+1. Read n and array of n integers
+2. Sort the array
+3. Find median = array[n // 2]
+4. Calculate sum of |power[i] - median| for all i
+5. Output the sum
 
 ### Time Complexity: O(n log n)
 - Dominated by sorting the array
@@ -122,33 +126,36 @@ def min_operations_to_equalize(powers: list) -> int:
     return sum(abs(p - median) for p in powers)
 ```
 
-### Test Input
+### Test Input (Official Sample 1)
 ```
-4
-3
-1 2 3
-2
-1 3
 5
-1 2 5 8 9
-4
-1 2 3 4
+1 2 3 4 5
 ```
 
 ### Expected Output
 ```
-2
-2
-14
-4
+6
 ```
 
 ### Actual Program Output
 ```
-2
-2
-14
-4
+6
+```
+
+### Test Input (Official Sample 2)
+```
+10
+10 20 30 40 50 51 52 53 54 55
+```
+
+### Expected Output
+```
+115
+```
+
+### Actual Program Output
+```
+115
 ```
 
 ### Test Status: ✅ PASSED
@@ -161,16 +168,26 @@ evidence/execution_logs/q2_output.txt
 ## Problem 3: Non-Overlapping File Transfers (Minimum Schedules)
 
 ### Problem Description
-Given file transfer intervals, determine the minimum number of schedules required such that no two transfers in the same schedule conflict. Two transfers conflict if their intervals overlap OR are within one unit of separation (i.e., gap < 2).
+Given file transfer intervals, determine the minimum number of schedules required such that no two transfers in the same schedule conflict. Two transfers conflict if their intervals overlap OR are within one unit of separation (gap < 2).
 
 ### Approach and Logic
 Model each interval [start, end] as an effective interval [start, end+1] to account for the 1-unit separation requirement. Use a sweep-line algorithm: create events at start (+1) and end+2 (-1), sort by position (with -1 before +1 at same position), and track maximum simultaneous overlap. The maximum overlap equals the minimum number of schedules needed.
 
+### Important Note on Input Format
+The input format has an UNKNOWN standalone parameter after n:
+- n = number of intervals
+- data[1] = unknown standalone parameter (meaning not documented)
+- data[2:2+2n] = n interval pairs (start, end)
+This pattern exactly matches the reference implementation: `vals = list(map(int, data[2:2 + 2*n]))`
+
 ### Algorithm Explanation
-1. For each interval (start, end), create events: (start, +1) and (end+2, -1)
-2. Sort events by position, then by delta
-3. Sweep through events, maintaining current overlap count
-4. Maximum overlap during sweep = answer
+1. Read n
+2. Skip the standalone parameter at data[1]
+3. Read n interval pairs from data[2] onwards
+4. For each interval (start, end), create events: (start, +1) and (end+2, -1)
+5. Sort events by position, then by delta
+6. Sweep through events, tracking current overlap
+7. Maximum overlap = answer
 
 ### Time Complexity: O(n log n)
 - Sorting 2n events dominates
@@ -196,40 +213,42 @@ def min_schedules(intervals: list) -> int:
     return max_overlap
 ```
 
-### Test Input
+### Test Input (Official Sample 1)
 ```
-4
-2
-1 2
-4 5
-2
-1 3
-2 4
 3
-1 3
-2 3
-3 4
-4
-1 2
-2 3
-3 4
-4 5
+2
+1 4
+2 5
+7 8
 ```
 
 ### Expected Output
 ```
-1
 2
-3
-3
 ```
 
 ### Actual Program Output
 ```
-1
 2
+```
+
+### Test Input (Official Sample 2)
+```
 3
-3
+2
+1 2
+3 4
+6 7
+```
+
+### Expected Output
+```
+2
+```
+
+### Actual Program Output
+```
+2
 ```
 
 ### Test Status: ✅ PASSED
@@ -245,106 +264,107 @@ evidence/execution_logs/q3_output.txt
 Given a string representing a conversation and an infected character, simulate a process where each second, all infected characters simultaneously terminate their left neighbor. Terminations within a second happen simultaneously. Return the number of seconds until no more terminations can occur.
 
 ### Approach and Logic
-Use a doubly linked list to represent the string with infection status. At each second:
-1. Scan the list to find all nodes that will be removed (left neighbor of an infected node)
-2. If none found, stop
-3. Remove all marked nodes simultaneously by updating prev/next pointers
-4. Increment second counter
-5. Repeat until no more removals possible
+Use an optimized array-based linked list (O(n) target):
+1. Initialize prev/next arrays for O(1) neighbor access
+2. Track alive status and infection status
+3. Maintain list of currently alive infected positions
+4. Each second: collect all left neighbors of alive infected positions that are alive → to_remove set
+5. Simultaneously remove all in to_remove by updating prev/next pointers
+6. Filter current_infected to keep only alive positions
+7. Repeat until no removals possible
+8. Return total seconds
 
 ### Algorithm Explanation
-1. Build doubly linked list from string, mark infected character nodes
-2. While True:
-   - Collect all nodes whose right neighbor is infected
-   - If collection empty: break
-   - Remove all collected nodes simultaneously
-   - Increment seconds counter
-3. Return seconds
+1. Build prev, next, alive, infected arrays from input string
+2. current_infected = indices where character == infected_char
+3. While True:
+   - to_remove = {prev[pos] for pos in current_infected if prev[pos] != -1 and alive[prev[pos]]}
+   - If empty: break
+   - For pos in to_remove: alive[pos] = False; update prev/next of neighbors
+   - current_infected = [pos for pos in current_infected if alive[pos]]
+   - seconds += 1
+4. Return seconds
 
-### Time Complexity: O(n * t)
-- n = string length, t = seconds elapsed (t ≤ n)
+### Time Complexity: O(n)
+- Each character removed at most once
+- Each infected position checked per second until no left neighbors
 
 ### Space Complexity: O(n)
-- Doubly linked list nodes
+- Arrays for prev, next, alive, infected
 
 ### Source Code
 ```python
 # q4_infected_conversations.py
-class Node:
-    __slots__ = ('char', 'infected', 'prev', 'next', 'removed')
-    def __init__(self, char: str, infected: bool = False):
-        self.char = char
-        self.infected = infected
-        self.prev = None
-        self.next = None
-        self.removed = False
-
 def find_time(s: str, infected_char: str) -> int:
-    # Build linked list
-    nodes = [Node(c, c == infected_char) for c in s]
-    for i in range(len(nodes)):
-        if i > 0: nodes[i].prev = nodes[i-1]
-        if i < len(nodes)-1: nodes[i].next = nodes[i+1]
-    
-    head = nodes[0]
+    n = len(s)
+    if n == 0: return 0
+    prev = [i - 1 for i in range(n)]
+    nxt = [i + 1 if i + 1 < n else -1 for i in range(n)]
+    alive = [True] * n
+    infected = [c == infected_char for c in s]
+    current_infected = [i for i in range(n) if infected[i]]
     seconds = 0
     
     while True:
-        to_remove = []
-        current = head
-        while current:
-            if current.next and current.next.infected and not current.removed:
-                to_remove.append(current)
-            current = current.next
-        
-        if not to_remove:
-            break
-        
-        for node in to_remove:
-            node.removed = True
-            if node.prev: node.prev.next = node.next
-            if node.next: node.next.prev = node.prev
-            if node is head: head = node.next
-        
+        to_remove = set()
+        for pos in current_infected:
+            left = prev[pos]
+            if left != -1 and alive[left]:
+                to_remove.add(left)
+        if not to_remove: break
+        for pos in to_remove:
+            alive[pos] = False
+            left, right = prev[pos], nxt[pos]
+            if left != -1: nxt[left] = right
+            if right != -1: prev[right] = left
+        current_infected = [pos for pos in current_infected if alive[pos]]
         seconds += 1
     return seconds
 ```
 
-### Test Input
+### Test Input (Official Sample 1)
 ```
-8
-ab b
-a a
-ab a
-abc c
-abac c
-abcde c
-abc a
-aaa a
+bbbb b
 ```
 
 ### Expected Output
 ```
-1
-0
-0
-2
-3
-2
-0
 1
 ```
 
 ### Actual Program Output
 ```
 1
+```
+
+### Test Input (Official Sample 2)
+```
+abcd e
+```
+
+### Expected Output
+```
 0
+```
+
+### Actual Program Output
+```
 0
-2
+```
+
+### Test Input (Official Sample 3)
+```
+abcdaed d
+```
+
+### Expected Output
+```
 3
-2
-0
-1
+```
+
+### Actual Program Output
+```
+3
 ```
 
 ### Test Status: ✅ PASSED
@@ -357,10 +377,13 @@ evidence/execution_logs/q4_output.txt
 ## Problem 5: Integer to Roman Numeral
 
 ### Problem Description
-Convert an integer (1-3999) to its Roman numeral representation using standard subtractive notation.
+Convert an integer to its Roman numeral representation using standard subtractive notation.
 
 ### Approach and Logic
 Use greedy algorithm with predefined value-symbol pairs in descending order including subtractive combinations (CM=900, CD=400, XC=90, XL=40, IX=9, IV=4). Repeatedly subtract the largest possible value and append its symbol until the number becomes 0.
+
+### Note on Input Constraints
+The original reference report mentions values up to 1000 but does not explicitly state the official input constraint range. The implementation uses the standard Roman numeral range of 1-3999 (since 4000+ requires overline notation not commonly used). This is documented as the implementation's assumption, not as an officially verified constraint.
 
 ### Algorithm Explanation
 1. Define values = [(1000,'M'), (900,'CM'), (500,'D'), (400,'CD'), (100,'C'), (90,'XC'), (50,'L'), (40,'XL'), (10,'X'), (9,'IX'), (5,'V'), (4,'IV'), (1,'I')]
@@ -447,6 +470,7 @@ evidence/execution_logs/q5_output.txt
 - **URL**: https://github.com/surajsrinivas27/skill-programming-lab-assignment
 - **Account**: surajsrinivas27
 - **Branch**: main
+- **Latest Commit**: (will be updated after push)
 
 ### Repository Contents
 - q1_substring_removal_game.py
@@ -455,7 +479,7 @@ evidence/execution_logs/q5_output.txt
 - q4_infected_conversations.py
 - q5_roman_numerals.py
 - tests/test_q1.py through test_q5.py
-- tests/samples/ (input files)
+- tests/samples/ (input files including official samples)
 - docs/APPROACHES.md, ASSUMPTIONS.md, REPORT_DATA.md
 - evidence/execution_logs/ (output logs)
 - README.md
@@ -466,7 +490,7 @@ evidence/execution_logs/q5_output.txt
 
 ## Declaration
 
-I hereby declare that the work submitted in this assignment is my own original work. I have not copied any code or solutions from other students or external sources. All algorithms, implementations, and documentation have been developed independently based on my understanding of the problems.
+I hereby declare that the work submitted in this assignment is my own original work. I have not copied any code or solutions from other students or external sources. All algorithms, implementations, and documentation have been developed independently based on my understanding of the problems, using the reference report as the authoritative source for problem descriptions and input formats.
 
 **Student Signature**: _________________________
 

@@ -1,4 +1,4 @@
-# Problem Approaches and Algorithms (Corrected)
+# Problem Approaches and Algorithms (Final Corrected)
 
 ## Q1: Substring Removal Game (Vowel-based)
 
@@ -11,15 +11,19 @@ Two players, Alex and Chris, play a game on a string.
 - Alex wins if and only if the string contains at least one vowel.
 
 ### Approach
-**Direct Character Check**
+**Direct Character Check with Mathematical Proof**
 
-1. **Check if string contains any vowel** (a, e, i, o, u, case-insensitive)
-2. **If yes**: Alex can always win by removing a single vowel (substring with odd=1 vowel)
-3. **If no**: Alex cannot make any valid move (no odd-vowel substring exists), Chris wins
-
-### Why This Works
-- Alex's winning strategy: If there's at least one vowel, remove exactly that one vowel (length-1 substring with 1 vowel = odd). This leaves a string with even number of vowels (possibly zero). Chris must remove an even-vowel substring. Whatever Chris removes, the remaining string will have an odd number of vowels, allowing Alex to always respond. By induction, Alex wins.
-- If no vowels exist, Alex has no valid move on the first turn and loses immediately.
+1. **Count total vowels V in the string** (a, e, i, o, u, case-insensitive)
+2. **Three cases:**
+   - **V = 0**: Alex has no valid move (cannot find substring with odd vowel count). Chris wins.
+   - **V is odd**: Alex removes the ENTIRE string in one move (odd vowel count). Alex wins immediately.
+   - **V is even and V > 0**: 
+     - Alex removes a substring with EXACTLY ONE vowel (odd=1).
+     - Remaining vowel count = V - 1 (ODD).
+     - Chris must remove an even-vowel substring.
+     - After Chris's move: remaining = odd - even = ODD.
+     - Alex removes the entire remaining string (odd vowel count). Alex wins.
+3. **Conclusion**: Alex wins iff V > 0 (string contains at least one vowel).
 
 ### Algorithm
 ```
@@ -35,134 +39,152 @@ Two players, Alex and Chris, play a game on a string.
 
 ---
 
-## Q2: Robot Power Equalization (Minimize Sum of Absolute Deviations)
+## Q2: Robot Power Equalization (Median Minimization)
 
 ### Problem Statement
-Given power levels of n robots, find a target power level such that the sum of absolute differences from this target is minimized.
+Given power levels of n robots, find a target power level such that the sum of absolute differences from this target is minimized. The optimal target is the median of the power levels.
 
 ### Approach
 **Median Minimizes Sum of Absolute Deviations**
 
-1. **Sort the array of power levels**
-2. **Find the median** (middle element for odd n, either middle element for even n)
-3. **Calculate sum of absolute differences** from the median
+1. **Read n and array of n power levels** (NO test case count in input)
+2. **Sort the array**
+3. **Find median** = array[n // 2] (middle element for both odd and even n)
+4. **Calculate sum of absolute differences** from median: Σ|power[i] - median|
 
 ### Why This Works
-- Mathematical property: The median minimizes the sum of absolute deviations (L1 norm)
+- Mathematical property: The median minimizes the L1 norm (sum of absolute deviations)
 - For odd n: unique median at index n//2
 - For even n: any value between the two middle elements works; using either gives same result
 
 ### Algorithm
 ```
-1. For each test case:
-2.   Read n and array of n integers
-3.   Sort the array
-4.   median = array[n // 2]
-5.   result = sum(|x - median| for x in array)
-6.   Output result
+1. Read all input tokens
+2. n = first integer
+3. powers = next n integers
+4. Sort powers
+5. median = powers[n // 2]
+6. result = sum(abs(p - median) for p in powers)
+7. Print result
 ```
 
 ### Complexity
-- **Time:** O(n log n) per test case for sorting
-- **Space:** O(n) for storing the array
+- **Time:** O(n log n) for sorting
+- **Space:** O(n) for array storage
 
 ---
 
 ## Q3: Non-Overlapping File Transfers (Minimum Schedules with Separation)
 
 ### Problem Statement
-Given file transfer intervals, determine the minimum number of schedules required such that no two transfers in the same schedule conflict. Two transfers conflict if their intervals overlap OR are within one unit of separation (i.e., gap < 2).
+Given file transfer intervals, determine the minimum number of schedules required such that no two transfers in the same schedule conflict. Two transfers conflict if their intervals overlap OR are within one unit of separation (gap < 2).
 
 ### Approach
-**Sweep Line with Effective Intervals**
+**Sweep Line with Effective Intervals [start, end+1]**
 
-1. **Convert each interval [start, end] to effective interval [start, end + 1]**
-   - This models the constraint that intervals need 2 units of separation
-   - Interval [a,b] occupies positions a through b+1 in the effective model
-2. **Create sweep line events:**
+1. **Read n** (number of intervals)
+2. **Skip ONE standalone parameter** at data[1] (meaning not established by report)
+3. **Read n interval pairs** starting from data[2]
+4. **Convert each interval [start, end] to effective interval [start, end + 1]**
+   - Models the 1-unit separation requirement
+   - Interval [a,b] occupies positions a through b+1
+5. **Create sweep line events:**
    - (start, +1) - interval begins
-   - (end + 2, -1) - interval ends (since end+1 is last occupied)
-3. **Sort events by position, then by delta (-1 before +1 at same position)**
-4. **Sweep through events, tracking current overlap count**
-5. **Maximum overlap = minimum number of schedules needed**
+   - (end + 2, -1) - interval ends (end+1 is last occupied)
+6. **Sort events** by position, then by delta (-1 before +1 at same position)
+7. **Sweep through events**, tracking current overlap
+8. **Maximum overlap = minimum schedules needed**
 
-### Why This Works
-- The effective interval [start, end+1] correctly models the constraint
-- Two intervals conflict iff their effective intervals overlap
-- Maximum simultaneous overlap = chromatic number of interval graph = minimum schedules
-- Sweep line efficiently computes maximum overlap in O(n log n)
+### Important Note
+The second integer in the input (data[1]) is a standalone parameter whose meaning is not documented in the available reference report. The reference implementation skips it (`data[2:2+2*n]`). This parameter is preserved exactly as in the reference implementation.
 
 ### Algorithm
 ```
-1. For each interval (start, end):
-2.   Add event (start, +1)
-3.   Add event (end + 2, -1)
-4. Sort events by (position, delta)
-5. current = 0, max_overlap = 0
-6. For each event (_, delta):
-7.   current += delta
-8.   max_overlap = max(max_overlap, current)
-9. Return max_overlap
+1. n = data[0]
+2. intervals = [(data[2+2*i], data[2+2*i+1]) for i in 0..n-1]
+3. events = []
+4. For each (start, end):
+5.   events.append((start, +1))
+6.   events.append((end + 2, -1))
+7. Sort events by (position, delta)
+8. current = 0, max_overlap = 0
+9. For (_, delta) in events:
+10.  current += delta
+11.  max_overlap = max(max_overlap, current)
+12. Return max_overlap
 ```
 
 ### Complexity
-- **Time:** O(n log n) per test case for sorting events
-- **Space:** O(n) for events list
+- **Time:** O(n log n) for sorting 2n events
+- **Space:** O(n) for events
 
 ---
 
 ## Q4: Infected Conversations (findTime - Simultaneous Termination)
 
 ### Problem Statement
-Given a string representing a conversation and an infected character, simulate a process where:
-- Each second, all infected characters simultaneously terminate their left neighbor
-- Terminations happen simultaneously within each second
-- Return the number of seconds until no more terminations can occur
+Given a string representing a conversation and an infected character, simulate a process where each second, all infected characters simultaneously terminate their left neighbor. Terminations within a second happen simultaneously. Return the number of seconds until no more terminations can occur.
 
 ### Approach
-**Doubly Linked List with Simultaneous Batch Processing**
+**Optimized Array-Based Linked List (O(n) target)**
 
-1. **Build doubly linked list** of characters with infection status
-2. **Repeat until no changes:**
-   a. Scan list to find all nodes that will be removed this second (left neighbor of infected node)
-   b. If none found, break
-   c. Remove all marked nodes simultaneously (update prev/next pointers)
-   d. Increment second counter
-3. **Return total seconds elapsed**
+1. **Initialize arrays:**
+   - `prev[i]` = left neighbor index (-1 if none)
+   - `nxt[i]` = right neighbor index (-1 if none)
+   - `alive[i]` = whether character at index i is alive
+   - `infected[i]` = whether character at index i is infected
+2. **Track currently alive infected positions** in a list
+3. **Each second:**
+   - Collect all left neighbors of alive infected positions that are alive → `to_remove` set
+   - If empty: break
+   - Simultaneously remove all in `to_remove`:
+     - Mark `alive[pos] = False`
+     - Update `nxt[prev[pos]] = nxt[pos]` and `prev[nxt[pos]] = prev[pos]`
+   - Filter `current_infected` to keep only alive positions
+   - Increment seconds
+4. **Return seconds**
 
 ### Why This Works
-- Linked list allows O(1) removal and pointer updates
-- Batch collection of nodes to remove ensures true simultaneous behavior
-- No node removed in current step can affect other removals in same step
-- Process correctly models "all valid decisions happen simultaneously"
+- Avoids O(n) scan per second by only checking currently infected positions
+- Simultaneous removal via `to_remove` set collected before any updates
+- Array-based linked list provides O(1) neighbor access and removal
+- Infection status persists for original infected characters (they don't die, only their neighbors do)
 
 ### Algorithm
 ```
-1. Build doubly linked list from string, mark infected character nodes
-2. seconds = 0
-3. While True:
-4.   to_remove = []
-5.   For each node in list:
-6.     If node.next exists and node.next.infected and not node.removed:
-7.       to_remove.append(node)
-8.   If to_remove empty: break
-9.   For node in to_remove:
-10.    Remove node from linked list (update prev/next pointers)
-11.    If node is head: update head
-12.   seconds += 1
-13. Return seconds
+1. n = len(s)
+2. prev = [i-1 for i in range(n)]
+3. nxt = [i+1 if i+1<n else -1 for i in range(n)]
+4. alive = [True] * n
+5. infected = [c == infected_char for c in s]
+6. current_infected = [i for i in range(n) if infected[i]]
+7. seconds = 0
+8. While True:
+9.   to_remove = set()
+10.  For pos in current_infected:
+11.    left = prev[pos]
+12.    If left != -1 and alive[left]: to_remove.add(left)
+13.  If not to_remove: break
+14.  For pos in to_remove:
+15.    alive[pos] = False
+16.    left, right = prev[pos], nxt[pos]
+17.    If left != -1: nxt[left] = right
+18.    If right != -1: prev[right] = left
+19.  current_infected = [pos for pos in current_infected if alive[pos]]
+20.  seconds += 1
+21. Return seconds
 ```
 
 ### Complexity
-- **Time:** O(n * t) where n = string length, t = seconds elapsed (t ≤ n)
-- **Space:** O(n) for linked list nodes
+- **Time:** O(n) total - each character removed at most once, each infected position checked per second until no left neighbors
+- **Space:** O(n) for arrays
 
 ---
 
 ## Q5: Integer to Roman Numeral
 
 ### Problem Statement
-Convert an integer (1-3999) to its Roman numeral representation using standard subtractive notation.
+Convert an integer to its Roman numeral representation using standard subtractive notation.
 
 ### Approach
 **Greedy Value Subtraction with Predefined Mappings**
@@ -171,10 +193,8 @@ Convert an integer (1-3999) to its Roman numeral representation using standard s
 2. **Repeatedly subtract largest possible value** and append corresponding symbol
 3. **Continue until number becomes 0**
 
-### Why This Works
-- Roman numerals use specific values with subtractive notation for 4, 9, 40, 90, 400, 900
-- The greedy approach of always taking the largest possible value works because the Roman numeral system is canonical
-- Maximum iterations = 15 (for 3999 = MMMCMXCIX)
+### Note on Input Constraints
+The original reference report mentions values up to 1000 but does not explicitly state the official input constraint range. The implementation uses the standard Roman numeral range of 1-3999 (since 4000+ requires overline notation not commonly used). This is documented as the implementation's assumption, not as an officially verified constraint.
 
 ### Value-Symbol Pairs (Descending)
 ```
@@ -196,17 +216,17 @@ Convert an integer (1-3999) to its Roman numeral representation using standard s
 ```
 
 ### Complexity
-- **Time:** O(1) - fixed number of iterations (max 15 for 3999)
-- **Space:** O(1) - output string length bounded by 15 characters
+- **Time:** O(1) - maximum 15 iterations for 3999
+- **Space:** O(1) - output bounded by 15 characters
 
 ---
 
 ## Summary Table
 
-| Problem | Algorithm Type | Time Complexity | Space Complexity |
-|---------|---------------|-----------------|------------------|
-| Q1 Vowel Game | Direct Check | O(n) | O(1) |
-| Q2 Median Minimization | Sort + Sum | O(n log n) | O(n) |
-| Q3 Minimum Schedules | Sweep Line | O(n log n) | O(n) |
-| Q4 Simultaneous Termination | Linked List + Batch | O(n * t) | O(n) |
-| Q5 Roman Numerals | Greedy Subtraction | O(1) | O(1) |
+| Problem | Algorithm Type | Time Complexity | Space Complexity | Input Format |
+|---------|---------------|-----------------|------------------|--------------|
+| Q1 Vowel Game | Direct Check | O(n) | O(1) | t test cases + t strings |
+| Q2 Median Min | Sort + Sum | O(n log n) | O(n) | n + n integers (no t) |
+| Q3 Min Schedules | Sweep Line | O(n log n) | O(n) | n + unknown + 2n integers (no t) |
+| Q4 Simultaneous | Array Linked List | O(n) | O(n) | string + infected_char (no t) |
+| Q5 Roman Numerals | Greedy Subtraction | O(1) | O(1) | t test cases + t integers |
