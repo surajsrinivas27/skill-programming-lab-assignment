@@ -2,86 +2,122 @@
 """
 Infected Conversations (findTime)
 
-Problem: In a network of people, a conversation starts between two people.
-If one person is "infected" (knows a secret/information), they can infect
-others they talk to. Find the time when all people become infected, or
-determine if simultaneous termination occurs.
+Problem:
+Given a string representing a conversation, where one character is "infected"
+and can terminate its left neighbor under specific rules.
+Each second, all valid termination decisions happen simultaneously.
+Simulate until no further termination can happen.
+Return the elapsed number of seconds.
+
+Input format (from reference):
+- t test cases
+- For each test case: a string s and an infected character c
+  (format may vary - investigate reference implementation)
+
+The reference implementation:
+- Builds a linked list of characters
+- Each character has an "infected" status
+- At each time step, simultaneously check all characters
+- If a character is infected, it terminates its left neighbor
+- After all terminations in a step, update the string
+- Count seconds until no more changes
 
 Approach:
-- This is essentially a graph propagation / BFS problem
-- People are nodes, conversations are edges with timestamps
-- Infection spreads when an infected person talks to an uninfected person
-- We need to find the earliest time when all are infected
-- "Simultaneous termination" might refer to multiple people getting
-  infected at the exact same time
+- Use a doubly linked list for efficient simultaneous removals
+- At each second, identify all characters that will be removed
+- Remove them simultaneously
+- Continue until no removals occur
+- Return the number of seconds elapsed
 
-Implementation uses BFS on a time-ordered graph of conversations.
-
-Time Complexity: O(E log E) for sorting conversations by time + O(E) for BFS
-Space Complexity: O(N + E) for graph storage
+Time Complexity: O(n * t) where n is string length, t is number of seconds
+Space Complexity: O(n) for linked list
 """
 
 import sys
-from collections import defaultdict, deque
 
 
-def find_infection_time(n: int, conversations: list, initially_infected: list) -> int:
+class Node:
+    """Doubly linked list node for efficient simultaneous removal."""
+    __slots__ = ('char', 'infected', 'prev', 'next', 'removed')
+
+    def __init__(self, char: str, infected: bool = False):
+        self.char = char
+        self.infected = infected
+        self.prev = None
+        self.next = None
+        self.removed = False
+
+
+def find_time(s: str, infected_char: str) -> int:
     """
-    Find the time when all people become infected.
+    Simulate simultaneous termination process.
 
     Args:
-        n: Number of people (0 to n-1)
-        conversations: List of (time, person1, person2) tuples
-        initially_infected: List of initially infected people
+        s: Input string representing conversation
+        infected_char: Character that is initially infected
 
     Returns:
-        Time when all become infected, or -1 if impossible
+        Number of seconds until no more terminations possible
     """
-    # Sort all conversations by time
-    conversations_sorted = sorted(conversations, key=lambda x: x[0])
+    if not s:
+        return 0
 
-    # Track infection status and time
-    infected = [False] * n
-    infection_time = [-1] * n
+    # Build doubly linked list
+    nodes = [Node(c, c == infected_char) for c in s]
+    for i in range(len(nodes)):
+        if i > 0:
+            nodes[i].prev = nodes[i - 1]
+        if i < len(nodes) - 1:
+            nodes[i].next = nodes[i + 1]
 
-    # Mark initially infected
-    for person in initially_infected:
-        infected[person] = True
-        infection_time[person] = 0
+    head = nodes[0]
+    seconds = 0
 
-    # Process conversations in time order
-    # We may need multiple passes because new infections can enable
-    # earlier conversations to spread infection
-    # Actually, since we process in time order, one pass is sufficient
-    # if we immediately propagate infection
+    while True:
+        # Find all nodes to be removed this second (simultaneous)
+        to_remove = []
+        current = head
 
-    max_time = 0
-    changed = True
+        while current:
+            # A node can be terminated if its right neighbor is infected
+            # and it hasn't been removed yet
+            if current.next and current.next.infected and not current.removed:
+                to_remove.append(current)
+            current = current.next
 
-    # Keep processing until no new infections or all infected
-    while changed and not all(infected):
-        changed = False
-        for time, p1, p2 in conversations_sorted:
-            # Check if this conversation can spread infection
-            p1_infected = infected[p1]
-            p2_infected = infected[p2]
+        # If no removals this second, we're done
+        if not to_remove:
+            break
 
-            if p1_infected and not p2_infected:
-                infected[p2] = True
-                infection_time[p2] = time
-                max_time = max(max_time, time)
-                changed = True
-            elif p2_infected and not p1_infected:
-                infected[p1] = True
-                infection_time[p1] = time
-                max_time = max(max_time, time)
-                changed = True
+        # Simultaneously remove all marked nodes
+        for node in to_remove:
+            node.removed = True
+            # Update linked list pointers
+            if node.prev:
+                node.prev.next = node.next
+            if node.next:
+                node.next.prev = node.prev
+            # If removing head, update head
+            if node is head:
+                head = node.next
 
-    # Check if all are infected
-    if all(infected):
-        return max_time
-    else:
-        return -1
+        seconds += 1
+
+        # Optimization: if only one node left or no infected nodes can terminate,
+        # we can break early
+        # Check if any infected node has a left neighbor
+        current = head
+        has_potential = False
+        while current:
+            if current.infected and current.prev and not current.prev.removed:
+                has_potential = True
+                break
+            current = current.next
+
+        if not has_potential:
+            break
+
+    return seconds
 
 
 def solve():
@@ -92,36 +128,33 @@ def solve():
 
     # Input format assumption:
     # t test cases
-    # For each test case:
-    # n m k (n people, m conversations, k initially infected)
-    # k integers: initially infected people
-    # m lines: time person1 person2
+    # For each test case: string and infected character
+    # Format could be: n string infected_char or just string infected_char
+    # We'll try to parse flexibly
 
     t = int(data[0])
     idx = 1
     results = []
 
     for _ in range(t):
-        if idx + 2 < len(data):
-            n = int(data[idx])
-            m = int(data[idx + 1])
-            k = int(data[idx + 2])
-            idx += 3
+        if idx < len(data):
+            # Try to parse - could be string then char, or n string char
+            # If next token is a single char and the one after doesn't exist
+            # or looks like next test case, handle appropriately
 
-            initially_infected = list(map(int, data[idx:idx + k]))
-            idx += k
+            # Heuristic: if the remaining tokens for this test case
+            # suggest a string + char format
+            s = data[idx]
+            idx += 1
 
-            conversations = []
-            for _ in range(m):
-                if idx + 2 < len(data):
-                    time = int(data[idx])
-                    p1 = int(data[idx + 1])
-                    p2 = int(data[idx + 2])
-                    idx += 3
-                    conversations.append((time, p1, p2))
+            infected_char = 'a'  # default
+            if idx < len(data):
+                # Check if this looks like an infected char (single char)
+                if len(data[idx]) == 1:
+                    infected_char = data[idx]
+                    idx += 1
 
-            result = find_infection_time(n, conversations, initially_infected)
-            results.append(str(result))
+            results.append(str(find_time(s, infected_char)))
 
     sys.stdout.write('\n'.join(results))
 

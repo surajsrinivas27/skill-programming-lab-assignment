@@ -1,57 +1,55 @@
 #!/usr/bin/env python3
 """
-Substring Removal Game
+Substring Removal Game (Vowel-based)
 
-Problem: Given a binary string, two players take turns removing a substring
-consisting of only '1's. The score is the length of the removed substring.
-Find the maximum score the first player can achieve if both play optimally.
+Problem:
+Two players, Alex and Chris, play a game on a string.
+- Alex can remove any substring containing an ODD number of vowels.
+- Chris can remove any substring containing an EVEN number of vowels.
+- Players alternate turns starting with Alex.
+- The last player able to make a valid move wins.
+- Alex wins if and only if the string contains at least one vowel.
+
+Input: Number of test cases followed by strings (one per test case)
+Output: "Alex" or "Chris" for each test case
 
 Approach:
-- The optimal strategy is to take the longest contiguous sequences of '1's
-- Player 1 will take the longest, then player 2 takes the next longest, etc.
-- Sum up the lengths of sequences at even indices (0, 2, 4, ...) after sorting descending
+- If the string has no vowels, Alex cannot make a move -> Chris wins
+- If the string has at least one vowel, Alex can always win by removing
+  a single vowel (substring of length 1 with odd=1 vowel)
+  This leaves an even number of vowels for Chris, and the game reduces
+  to a state where Alex can always respond to maintain winning position.
 
-Time Complexity: O(n log n) due to sorting, where n is the number of '1' sequences
-Space Complexity: O(n) for storing the sequence lengths
+Key insight: Alex wins iff there is at least one vowel in the string.
+Vowels are: a, e, i, o, u (both lowercase and uppercase)
+
+Time Complexity: O(n) per test case where n is string length
+Space Complexity: O(1)
 """
 
 import sys
 
 
-def substring_removal_game(s: str) -> int:
+VOWELS = set('aeiouAEIOU')
+
+
+def has_vowel(s: str) -> bool:
+    """Check if string contains at least one vowel."""
+    return any(c in VOWELS for c in s)
+
+
+def substring_removal_game(s: str) -> str:
     """
-    Calculate the maximum score the first player can achieve in the
-    substring removal game.
+    Determine winner of the vowel-based substring removal game.
 
     Args:
-        s: Binary string consisting of '0's and '1's
+        s: Input string
 
     Returns:
-        Maximum score first player can achieve with optimal play
+        "Alex" if Alex wins, "Chris" otherwise
     """
-    # Find all contiguous sequences of '1's
-    sequences = []
-    count = 0
-
-    for char in s:
-        if char == '1':
-            count += 1
-        else:
-            if count > 0:
-                sequences.append(count)
-                count = 0
-
-    # Don't forget the last sequence if string ends with '1'
-    if count > 0:
-        sequences.append(count)
-
-    # Sort sequences in descending order
-    sequences.sort(reverse=True)
-
-    # First player takes sequences at even indices (0, 2, 4, ...)
-    first_player_score = sum(sequences[i] for i in range(0, len(sequences), 2))
-
-    return first_player_score
+    # Alex wins if and only if the string contains at least one vowel
+    return "Alex" if has_vowel(s) else "Chris"
 
 
 def solve():
@@ -68,7 +66,7 @@ def solve():
         if idx < len(data):
             s = data[idx]
             idx += 1
-            results.append(str(substring_removal_game(s)))
+            results.append(substring_removal_game(s))
 
     sys.stdout.write('\n'.join(results))
 

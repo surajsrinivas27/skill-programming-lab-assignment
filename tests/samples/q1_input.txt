@@ -1,6 +1,6 @@
 5
-111
-000
-101
-11011
-11101101
+hello
+world
+rhythm
+abc
+xyz

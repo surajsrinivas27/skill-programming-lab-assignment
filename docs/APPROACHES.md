@@ -1,144 +1,161 @@
-# Problem Approaches and Algorithms
+# Problem Approaches and Algorithms (Corrected)
 
-## Q1: Substring Removal Game
+## Q1: Substring Removal Game (Vowel-based)
 
 ### Problem Statement
-Given a binary string, two players alternately remove a contiguous substring consisting only of '1's. The score equals the length of the removed substring. Find the maximum score the first player can achieve with optimal play.
+Two players, Alex and Chris, play a game on a string.
+- Alex can remove any substring containing an ODD number of vowels.
+- Chris can remove any substring containing an EVEN number of vowels.
+- Players alternate turns starting with Alex.
+- The last player able to make a valid move wins.
+- Alex wins if and only if the string contains at least one vowel.
 
 ### Approach
-**Greedy Strategy with Sorting**
+**Direct Character Check**
 
-1. **Identify all contiguous sequences of '1's** in the string
-2. **Sort the sequence lengths in descending order**
-3. **First player takes sequences at even indices** (0, 2, 4, ...) since players alternate turns
+1. **Check if string contains any vowel** (a, e, i, o, u, case-insensitive)
+2. **If yes**: Alex can always win by removing a single vowel (substring with odd=1 vowel)
+3. **If no**: Alex cannot make any valid move (no odd-vowel substring exists), Chris wins
 
 ### Why This Works
-- Each player wants to maximize their score
-- The optimal move is always to take the longest available sequence of '1's
-- After sorting, the first player gets the 1st, 3rd, 5th, ... largest sequences
-- This is equivalent to the greedy strategy for this type of alternating pick game
+- Alex's winning strategy: If there's at least one vowel, remove exactly that one vowel (length-1 substring with 1 vowel = odd). This leaves a string with even number of vowels (possibly zero). Chris must remove an even-vowel substring. Whatever Chris removes, the remaining string will have an odd number of vowels, allowing Alex to always respond. By induction, Alex wins.
+- If no vowels exist, Alex has no valid move on the first turn and loses immediately.
 
 ### Algorithm
 ```
-1. Scan string to find all contiguous '1' sequences and their lengths
-2. Sort lengths in descending order
-3. Sum lengths at indices 0, 2, 4, ... (first player's picks)
-4. Return the sum
+1. For each test case string s:
+2.   Check if any character in s is in {a, e, i, o, u, A, E, I, O, U}
+3.   If found: output "Alex"
+4.   Else: output "Chris"
 ```
 
 ### Complexity
-- **Time:** O(n + k log k) where n = string length, k = number of '1' sequences
-- **Space:** O(k) for storing sequence lengths
+- **Time:** O(n) per test case where n = string length
+- **Space:** O(1)
 
 ---
 
-## Q2: Robot Power Equalization
+## Q2: Robot Power Equalization (Minimize Sum of Absolute Deviations)
 
 ### Problem Statement
-Given power levels of n robots, in one operation we can transfer 1 unit of power from one robot to another. Find minimum operations to make all robots have equal power, or return -1 if impossible.
+Given power levels of n robots, find a target power level such that the sum of absolute differences from this target is minimized.
 
 ### Approach
-**Mathematical Analysis**
+**Median Minimizes Sum of Absolute Deviations**
 
-1. **Check feasibility:** Total power must be divisible by n
-2. **Calculate target power:** target = total_power / n
-3. **Count operations:** Sum of (power_i - target) for all robots with power > target
+1. **Sort the array of power levels**
+2. **Find the median** (middle element for odd n, either middle element for even n)
+3. **Calculate sum of absolute differences** from the median
 
 ### Why This Works
-- Each operation transfers exactly 1 unit from a higher-powered robot to a lower-powered one
-- The total excess power above target equals total deficit below target
-- Minimum operations = total excess = total deficit
-- If sum is not divisible by n, equalization is impossible
+- Mathematical property: The median minimizes the sum of absolute deviations (L1 norm)
+- For odd n: unique median at index n//2
+- For even n: any value between the two middle elements works; using either gives same result
 
 ### Algorithm
 ```
-1. Calculate total = sum(powers)
-2. If total % n != 0: return -1
-3. target = total // n
-4. operations = sum(max(0, p - target) for p in powers)
-5. Return operations
+1. For each test case:
+2.   Read n and array of n integers
+3.   Sort the array
+4.   median = array[n // 2]
+5.   result = sum(|x - median| for x in array)
+6.   Output result
 ```
 
 ### Complexity
-- **Time:** O(n) single pass through array
-- **Space:** O(1) excluding input
+- **Time:** O(n log n) per test case for sorting
+- **Space:** O(n) for storing the array
 
 ---
 
-## Q3: Non-Overlapping File Transfers
+## Q3: Non-Overlapping File Transfers (Minimum Schedules with Separation)
 
 ### Problem Statement
-Given file transfer intervals (start time, end time), find the maximum number of non-overlapping transfers that can be scheduled.
+Given file transfer intervals, determine the minimum number of schedules required such that no two transfers in the same schedule conflict. Two transfers conflict if their intervals overlap OR are within one unit of separation (i.e., gap < 2).
 
 ### Approach
-**Greedy Interval Scheduling (Earliest Finish Time First)**
+**Sweep Line with Effective Intervals**
 
-1. **Sort intervals by end time** (ascending)
-2. **Greedily select** the earliest finishing interval that doesn't overlap with previously selected
-3. **Count selected intervals**
+1. **Convert each interval [start, end] to effective interval [start, end + 1]**
+   - This models the constraint that intervals need 2 units of separation
+   - Interval [a,b] occupies positions a through b+1 in the effective model
+2. **Create sweep line events:**
+   - (start, +1) - interval begins
+   - (end + 2, -1) - interval ends (since end+1 is last occupied)
+3. **Sort events by position, then by delta (-1 before +1 at same position)**
+4. **Sweep through events, tracking current overlap count**
+5. **Maximum overlap = minimum number of schedules needed**
 
 ### Why This Works
-- Classic interval scheduling problem
-- Proof by exchange argument: any optimal solution can be transformed to the greedy solution without reducing count
-- Selecting earliest finish time leaves maximum room for remaining intervals
+- The effective interval [start, end+1] correctly models the constraint
+- Two intervals conflict iff their effective intervals overlap
+- Maximum simultaneous overlap = chromatic number of interval graph = minimum schedules
+- Sweep line efficiently computes maximum overlap in O(n log n)
 
 ### Algorithm
 ```
-1. Sort intervals by end time
-2. last_end = -infinity
-3. count = 0
-4. For each interval (start, end) in sorted order:
-   If start >= last_end:
-     count += 1
-     last_end = end
-5. Return count
+1. For each interval (start, end):
+2.   Add event (start, +1)
+3.   Add event (end + 2, -1)
+4. Sort events by (position, delta)
+5. current = 0, max_overlap = 0
+6. For each event (_, delta):
+7.   current += delta
+8.   max_overlap = max(max_overlap, current)
+9. Return max_overlap
 ```
 
 ### Complexity
-- **Time:** O(n log n) for sorting
-- **Space:** O(n) for storing intervals
+- **Time:** O(n log n) per test case for sorting events
+- **Space:** O(n) for events list
 
 ---
 
-## Q4: Infected Conversations (findTime)
+## Q4: Infected Conversations (findTime - Simultaneous Termination)
 
 ### Problem Statement
-In a network of people, infection (information) spreads through conversations. Initially some people are infected. When an infected person converses with an uninfected person at time t, the uninfected person becomes infected at time t. Find the time when all become infected, or -1 if impossible.
+Given a string representing a conversation and an infected character, simulate a process where:
+- Each second, all infected characters simultaneously terminate their left neighbor
+- Terminations happen simultaneously within each second
+- Return the number of seconds until no more terminations can occur
 
 ### Approach
-**Time-Ordered Graph Propagation (BFS-like on Temporal Graph)**
+**Doubly Linked List with Simultaneous Batch Processing**
 
-1. **Sort all conversations by timestamp**
-2. **Initialize infected set** with initially infected people
-3. **Process conversations in chronological order**
-4. **Propagate infection:** If one participant is infected and the other isn't, infect the other at that time
-5. **Repeat passes** until no new infections or all infected
+1. **Build doubly linked list** of characters with infection status
+2. **Repeat until no changes:**
+   a. Scan list to find all nodes that will be removed this second (left neighbor of infected node)
+   b. If none found, break
+   c. Remove all marked nodes simultaneously (update prev/next pointers)
+   d. Increment second counter
+3. **Return total seconds elapsed**
 
 ### Why This Works
-- Infection can only spread forward in time
-- Processing in time order ensures we capture the earliest possible infection time for each person
-- Multiple passes handle cases where a later conversation enables infection that then affects earlier conversations (though in practice one forward pass suffices if we process correctly)
+- Linked list allows O(1) removal and pointer updates
+- Batch collection of nodes to remove ensures true simultaneous behavior
+- No node removed in current step can affect other removals in same step
+- Process correctly models "all valid decisions happen simultaneously"
 
 ### Algorithm
 ```
-1. Sort conversations by time
-2. infected = set(initially_infected)
-3. infection_time[person] = 0 for initially infected
-4. max_time = 0
-5. changed = True
-6. While changed and not all infected:
-   changed = False
-   For each (time, p1, p2) in sorted conversations:
-     If p1 infected and p2 not:
-       infect p2 at time, max_time = max(max_time, time), changed = True
-     Else if p2 infected and p1 not:
-       infect p1 at time, max_time = max(max_time, time), changed = True
-7. If all infected: return max_time else -1
+1. Build doubly linked list from string, mark infected character nodes
+2. seconds = 0
+3. While True:
+4.   to_remove = []
+5.   For each node in list:
+6.     If node.next exists and node.next.infected and not node.removed:
+7.       to_remove.append(node)
+8.   If to_remove empty: break
+9.   For node in to_remove:
+10.    Remove node from linked list (update prev/next pointers)
+11.    If node is head: update head
+12.   seconds += 1
+13. Return seconds
 ```
 
 ### Complexity
-- **Time:** O(m log m + m * passes) where m = conversations, passes ≤ n
-- **Space:** O(n + m) for tracking infection status and conversations
+- **Time:** O(n * t) where n = string length, t = seconds elapsed (t ≤ n)
+- **Space:** O(n) for linked list nodes
 
 ---
 
@@ -155,9 +172,9 @@ Convert an integer (1-3999) to its Roman numeral representation using standard s
 3. **Continue until number becomes 0**
 
 ### Why This Works
-- Roman numerals use a specific set of values with subtractive notation for 4, 9, 40, 90, 400, 900
-- The greedy approach of always taking the largest possible value works because the value system is canonical (no better representation exists for any value)
-- This is equivalent to the standard conversion algorithm
+- Roman numerals use specific values with subtractive notation for 4, 9, 40, 90, 400, 900
+- The greedy approach of always taking the largest possible value works because the Roman numeral system is canonical
+- Maximum iterations = 15 (for 3999 = MMMCMXCIX)
 
 ### Value-Symbol Pairs (Descending)
 ```
@@ -171,11 +188,11 @@ Convert an integer (1-3999) to its Roman numeral representation using standard s
 1. values = [(1000,'M'), (900,'CM'), ..., (1,'I')]
 2. result = ""
 3. For each (value, symbol) in values:
-   count = num // value
-   result += symbol * count
-   num -= value * count
-   If num == 0: break
-4. Return result
+4.   count = num // value
+5.   result += symbol * count
+6.   num -= value * count
+7.   If num == 0: break
+8. Return result
 ```
 
 ### Complexity
@@ -188,8 +205,8 @@ Convert an integer (1-3999) to its Roman numeral representation using standard s
 
 | Problem | Algorithm Type | Time Complexity | Space Complexity |
 |---------|---------------|-----------------|------------------|
-| Q1 Substring Removal | Greedy + Sort | O(n + k log k) | O(k) |
-| Q2 Robot Power | Mathematical | O(n) | O(1) |
-| Q3 File Transfers | Greedy Interval Scheduling | O(n log n) | O(n) |
-| Q4 Infected Conversations | Temporal Graph BFS | O(m log m + m·p) | O(n + m) |
-| Q5 Roman Numerals | Greedy Value Subtraction | O(1) | O(1) |
+| Q1 Vowel Game | Direct Check | O(n) | O(1) |
+| Q2 Median Minimization | Sort + Sum | O(n log n) | O(n) |
+| Q3 Minimum Schedules | Sweep Line | O(n log n) | O(n) |
+| Q4 Simultaneous Termination | Linked List + Batch | O(n * t) | O(n) |
+| Q5 Roman Numerals | Greedy Subtraction | O(1) | O(1) |

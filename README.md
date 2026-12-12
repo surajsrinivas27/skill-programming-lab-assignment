@@ -15,31 +15,31 @@
 
 ## Assignment Overview
 
-This repository contains solutions to five independent algorithmic problems implemented in Python 3. Each problem demonstrates different algorithmic techniques including greedy algorithms, mathematical analysis, interval scheduling, graph propagation, and numeral system conversion.
+This repository contains solutions to five independent algorithmic problems implemented in Python 3. Each problem demonstrates different algorithmic techniques including direct character checking, median minimization, sweep line algorithms, linked list simulation with simultaneous operations, and greedy numeral conversion.
 
 ---
 
 ## Problems Solved
 
-### 1. Substring Removal Game (`q1_substring_removal_game.py`)
-**Algorithm**: Greedy + Sorting  
-**Complexity**: O(n + k log k) time, O(k) space  
-**Description**: Two players alternately remove contiguous '1's from a binary string. Find the maximum score for the first player with optimal play.
-
-### 2. Robot Power Equalization (`q2_robot_power_equalization.py`)
-**Algorithm**: Mathematical Analysis  
+### 1. Substring Removal Game (Vowel-based) (`q1_substring_removal_game.py`)
+**Algorithm**: Direct Character Check  
 **Complexity**: O(n) time, O(1) space  
-**Description**: Transfer power between robots to equalize all power levels. Find minimum operations or determine impossibility.
+**Description**: Two players (Alex and Chris) alternately remove substrings with odd/even vowel counts. Alex wins iff the string contains at least one vowel.
 
-### 3. Non-Overlapping File Transfers (`q3_file_transfers.py`)
-**Algorithm**: Greedy Interval Scheduling (Earliest Finish Time)  
+### 2. Robot Power Equalization (Median) (`q2_robot_power_equalization.py`)
+**Algorithm**: Sort + Median Minimization  
 **Complexity**: O(n log n) time, O(n) space  
-**Description**: Schedule maximum number of non-overlapping file transfer intervals.
+**Description**: Find target power level that minimizes sum of absolute differences. Optimal target is the median.
+
+### 3. Non-Overlapping File Transfers (Minimum Schedules) (`q3_file_transfers.py`)
+**Algorithm**: Sweep Line with Effective Intervals  
+**Complexity**: O(n log n) time, O(n) space  
+**Description**: Determine minimum schedules for file transfers where conflicts occur if intervals overlap or are within 1 unit separation.
 
 ### 4. Infected Conversations / findTime (`q4_infected_conversations.py`)
-**Algorithm**: Temporal Graph BFS / Time-Ordered Propagation  
-**Complexity**: O(m log m + m·p) time, O(n + m) space  
-**Description**: Infection spreads through timestamped conversations. Find when all people become infected.
+**Algorithm**: Doubly Linked List + Simultaneous Batch Processing  
+**Complexity**: O(n * t) time, O(n) space  
+**Description**: Simulate simultaneous termination where infected characters remove their left neighbor each second.
 
 ### 5. Integer to Roman Numeral (`q5_roman_numerals.py`)
 **Algorithm**: Greedy Value Subtraction  
@@ -96,11 +96,11 @@ skill-programming-lab-assignment/
 
 | Problem | Algorithm Type | Key Insight |
 |---------|---------------|-------------|
-| Q1 | Greedy + Sorting | Optimal play = pick largest sequence each turn |
-| Q2 | Mathematical | Total excess = total operations needed |
-| Q3 | Greedy Interval Scheduling | Earliest finish time leaves maximum room |
-| Q4 | Temporal Graph BFS | Process conversations chronologically |
-| Q5 | Greedy Value Subtraction | Roman system is canonical for greedy |
+| Q1 | Direct Check | Alex wins iff string has at least one vowel |
+| Q2 | Median Minimization | Median minimizes sum of absolute deviations |
+| Q3 | Sweep Line | Effective intervals [start, end+1] model 1-unit separation |
+| Q4 | Linked List + Batch | Simultaneous removals via doubly linked list |
+| Q5 | Greedy Subtraction | Roman system is canonical for greedy approach |
 
 ---
 
@@ -108,10 +108,10 @@ skill-programming-lab-assignment/
 
 | Problem | Time Complexity | Space Complexity |
 |---------|----------------|------------------|
-| Q1 | O(n + k log k) | O(k) |
-| Q2 | O(n) | O(1) |
+| Q1 | O(n) | O(1) |
+| Q2 | O(n log n) | O(n) |
 | Q3 | O(n log n) | O(n) |
-| Q4 | O(m log m + m·p) | O(n + m) |
+| Q4 | O(n * t) | O(n) |
 | Q5 | O(1) | O(1) |
 
 ---
@@ -133,16 +133,16 @@ python --version
 ### Run Individual Programs
 
 ```bash
-# Problem 1: Substring Removal Game
+# Problem 1: Substring Removal Game (Vowel-based)
 python q1_substring_removal_game.py < tests/samples/q1_input.txt
 
-# Problem 2: Robot Power Equalization
+# Problem 2: Robot Power Equalization (Median)
 python q2_robot_power_equalization.py < tests/samples/q2_input.txt
 
-# Problem 3: Non-Overlapping File Transfers
+# Problem 3: Non-Overlapping File Transfers (Min Schedules)
 python q3_file_transfers.py < tests/samples/q3_input.txt
 
-# Problem 4: Infected Conversations
+# Problem 4: Infected Conversations (findTime)
 python q4_infected_conversations.py < tests/samples/q4_input.txt
 
 # Problem 5: Integer to Roman Numeral
@@ -172,7 +172,7 @@ Each problem has comprehensive unit tests covering:
 - Edge cases (empty input, single element, boundaries)
 - Normal cases
 - Large inputs
-- Impossible/error cases
+- Q4 includes brute-force verification against naive simulation
 
 All tests pass successfully.
 
@@ -183,7 +183,7 @@ All tests pass successfully.
 **URL**: https://github.com/surajsrinivas27/skill-programming-lab-assignment
 
 **Contents Verified**:
-- ✅ 5 Python solution files
+- ✅ 5 Python solution files (corrected implementations)
 - ✅ 5 test files
 - ✅ Sample input files
 - ✅ Documentation (APPROACHES.md, ASSUMPTIONS.md, REPORT_DATA.md)

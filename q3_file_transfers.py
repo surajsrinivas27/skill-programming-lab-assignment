@@ -1,57 +1,72 @@
 #!/usr/bin/env python3
 """
-Non-Overlapping File Transfers
+Non-Overlapping File Transfers (Minimum Schedules)
 
-Problem: Given file transfer intervals, find the maximum number of
-non-overlapping transfers that can be scheduled.
+Problem:
+Given file transfer intervals, determine the minimum number of schedules
+required such that no two transfers in the same schedule conflict.
+
+Two transfers conflict if their intervals overlap OR are within one unit
+of separation. That is, interval [a, b] conflicts with [c, d] if they
+are not separated by at least 2 units (b + 1 < c or d + 1 < a).
+
+The reference implementation models each interval [a, b] as an effective
+interval [a, b+1] and uses a sweep-line approach to find the maximum
+number of simultaneous effective intervals.
+
+Input format (from reference):
+- t test cases
+- For each test case: n (number of intervals)
+- n lines each with two integers: start and end of interval
+
+Output: Minimum number of schedules (maximum overlap count) for each test case
 
 Approach:
-- Classic interval scheduling (greedy algorithm)
-- Sort intervals by end time
-- Greedily select the earliest finishing interval that doesn't overlap
-- This gives the maximum number of non-overlapping intervals
+- Convert each interval [start, end] to effective interval [start, end + 1]
+- Create events: (start, +1) and (end + 2, -1) for sweep line
+- Sort events by position, then by type (end before start at same position)
+- Sweep through events, tracking current overlap
+- Maximum overlap = minimum number of schedules needed
 
-Note: The input format includes a second value per interval that needs
-investigation. Based on typical problems, this might be:
-- Transfer size/weight (for weighted interval scheduling)
-- Priority
-- Or it might be irrelevant
-
-For now, I'll implement the standard unweighted version assuming the
-second value is the end time and the first is the start time.
-
-Time Complexity: O(n log n) for sorting
-Space Complexity: O(n) for storing intervals
+Time Complexity: O(n log n) per test case for sorting events
+Space Complexity: O(n) for events
 """
 
 import sys
 
 
-def max_non_overlapping_transfers(intervals: list) -> int:
+def min_schedules(intervals: list) -> int:
     """
-    Find maximum number of non-overlapping file transfers.
+    Calculate minimum number of schedules needed.
 
     Args:
         intervals: List of (start, end) tuples representing transfer intervals
 
     Returns:
-        Maximum number of non-overlapping transfers
+        Minimum number of schedules (maximum simultaneous effective intervals)
     """
     if not intervals:
         return 0
 
-    # Sort by end time
-    intervals.sort(key=lambda x: x[1])
-
-    count = 0
-    last_end = -1
-
+    events = []
     for start, end in intervals:
-        if start >= last_end:
-            count += 1
-            last_end = end
+        # Effective interval is [start, end + 1]
+        # Event at start: +1 (interval begins)
+        # Event at end + 2: -1 (interval ends, since end+1 is last occupied)
+        events.append((start, 1))
+        events.append((end + 2, -1))
 
-    return count
+    # Sort by position, then by delta (-1 before +1 at same position)
+    events.sort(key=lambda x: (x[0], x[1]))
+
+    current = 0
+    max_overlap = 0
+
+    for _, delta in events:
+        current += delta
+        max_overlap = max(max_overlap, current)
+
+    return max_overlap
 
 
 def solve():
@@ -71,13 +86,11 @@ def solve():
             intervals = []
             for _ in range(n):
                 if idx + 1 < len(data):
-                    # Read two values per interval
-                    # First is start, second is end (investigating the second value)
                     start = int(data[idx])
                     end = int(data[idx + 1])
                     idx += 2
                     intervals.append((start, end))
-            results.append(str(max_non_overlapping_transfers(intervals)))
+            results.append(str(min_schedules(intervals)))
 
     sys.stdout.write('\n'.join(results))
 
