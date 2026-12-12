@@ -1,0 +1,17 @@
+Q2 Robot Power Equalization (Median) - Official Sample 1
+================================================
+
+Input:
+5
+1 2 3 4 5
+Output:
+6
+
+Q2 Robot Power Equalization (Median) - Official Sample 2
+================================================
+
+Input:
+10
+10 20 30 40 50 51 52 53 54 55
+Output:
+115

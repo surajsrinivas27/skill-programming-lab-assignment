@@ -1,4 +1,4 @@
-# College Report Data - Skill Programming Lab Assignment (Final Corrected)
+# College Report Data - Skill Programming Lab Assignment (Final)
 
 ## Student Information
 - **Name**: Suraj S
@@ -9,6 +9,7 @@
 - **Class**: V Semester, B.E. (AI & ML)
 - **GitHub Username**: surajsrinivas27
 - **Repository**: https://github.com/surajsrinivas27/skill-programming-lab-assignment
+- **Branch**: master
 - **Submission Date**: 12-12-2026
 
 ---
@@ -58,13 +59,65 @@ The game has a simple mathematical solution based on total vowel count V:
 ### Space Complexity: O(1)
 - Constant space for vowel set
 
-### Source Code
+### Source Code (q1_substring_removal_game.py)
 ```python
-# q1_substring_removal_game.py
+#!/usr/bin/env python3
+"""
+Substring Removal Game (Vowel-based)
+
+Problem:
+Two players, Alex and Chris, play a game on a string.
+- Alex can remove any substring containing an ODD number of vowels.
+- Chris can remove any substring containing an EVEN number of vowels.
+- Players alternate turns starting with Alex.
+- The last player able to make a valid move wins.
+- Alex wins if and only if the string contains at least one vowel.
+
+Correct Mathematical Reasoning:
+- Let V be the total number of vowels in the string.
+- If V == 0: Alex has no valid move. Chris wins immediately.
+- If V is odd: Alex can remove the ENTIRE string in one move. Alex wins immediately.
+- If V is even and V > 0:
+  - Alex removes a substring containing EXACTLY ONE vowel (odd=1).
+  - Remaining vowel count = V - 1, which is ODD.
+  - Chris must remove a substring with EVEN vowel count.
+  - After Chris's move, remaining vowel count stays ODD (odd - even = odd).
+  - Alex can then remove the ENTIRE remaining string. Alex wins.
+"""
+
+import sys
+
 VOWELS = set('aeiouAEIOU')
 
+
+def has_vowel(s: str) -> bool:
+    """Check if string contains at least one vowel."""
+    return any(c in VOWELS for c in s)
+
+
 def substring_removal_game(s: str) -> str:
-    return "Alex" if any(c in VOWELS for c in s) else "Chris"
+    """Determine winner of the vowel-based substring removal game."""
+    return "Alex" if has_vowel(s) else "Chris"
+
+
+def solve():
+    """Read input from stdin and output the result."""
+    data = sys.stdin.read().strip().split()
+    if not data:
+        return
+    t = int(data[0])
+    idx = 1
+    results = []
+    for _ in range(t):
+        if idx < len(data):
+            s = data[idx]
+            idx += 1
+            results.append(substring_removal_game(s))
+    sys.stdout.write('\n'.join(results))
+
+
+if __name__ == "__main__":
+    solve()
 ```
 
 ### Test Input (Official)
@@ -82,7 +135,7 @@ Alex
 Chris
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 Chris
 Alex
@@ -117,13 +170,53 @@ The median minimizes the sum of absolute deviations (L1 norm). For a sorted arra
 ### Space Complexity: O(n)
 - Storage for the array
 
-### Source Code
+### Source Code (q2_robot_power_equalization.py)
 ```python
-# q2_robot_power_equalization.py
+#!/usr/bin/env python3
+"""
+Robot Power Equalization
+
+Problem:
+Given power levels of n robots, find a target power level such that
+the sum of absolute differences from this target is minimized.
+The optimal target is the median of the power levels.
+
+Input Format:
+- First integer: n, number of robots
+- Next n integers: robot power levels
+- Print one minimum sum of absolute deviations
+- NO test case count
+"""
+
+import sys
+
+
 def min_operations_to_equalize(powers: list) -> int:
+    """Calculate minimum sum of absolute differences from median."""
+    n = len(powers)
+    if n == 0:
+        return 0
     powers.sort()
-    median = powers[len(powers) // 2]
-    return sum(abs(p - median) for p in powers)
+    median = powers[n // 2]
+    total = sum(abs(p - median) for p in powers)
+    return total
+
+
+def solve():
+    """Read input from stdin and output the result."""
+    data = sys.stdin.read().strip().split()
+    if not data:
+        return
+    n = int(data[0])
+    if len(data) < n + 1:
+        return
+    powers = list(map(int, data[1:1 + n]))
+    result = min_operations_to_equalize(powers)
+    sys.stdout.write(str(result))
+
+
+if __name__ == "__main__":
+    solve()
 ```
 
 ### Test Input (Official Sample 1)
@@ -137,7 +230,7 @@ def min_operations_to_equalize(powers: list) -> int:
 6
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 6
 ```
@@ -153,7 +246,7 @@ def min_operations_to_equalize(powers: list) -> int:
 115
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 115
 ```
@@ -173,12 +266,8 @@ Given file transfer intervals, determine the minimum number of schedules require
 ### Approach and Logic
 Model each interval [start, end] as an effective interval [start, end+1] to account for the 1-unit separation requirement. Use a sweep-line algorithm: create events at start (+1) and end+2 (-1), sort by position (with -1 before +1 at same position), and track maximum simultaneous overlap. The maximum overlap equals the minimum number of schedules needed.
 
-### Important Note on Input Format
-The input format has an UNKNOWN standalone parameter after n:
-- n = number of intervals
-- data[1] = unknown standalone parameter (meaning not documented)
-- data[2:2+2n] = n interval pairs (start, end)
-This pattern exactly matches the reference implementation: `vals = list(map(int, data[2:2 + 2*n]))`
+### Input Format Note
+The input format includes a standalone parameter after n whose meaning is NOT documented in the available reference report. The reference implementation reads `n = int(data[0])` and `vals = list(map(int, data[2:2 + 2*n]))`, which skips data[1]. This parsing pattern is preserved exactly. The meaning of this standalone parameter remains unknown.
 
 ### Algorithm Explanation
 1. Read n
@@ -195,22 +284,69 @@ This pattern exactly matches the reference implementation: `vals = list(map(int,
 ### Space Complexity: O(n)
 - Storage for 2n events
 
-### Source Code
+### Source Code (q3_file_transfers.py)
 ```python
-# q3_file_transfers.py
+#!/usr/bin/env python3
+"""
+Non-Overlapping File Transfers (Minimum Schedules with Separation)
+
+Problem:
+Given file transfer intervals, determine the minimum number of schedules
+required such that no two transfers in the same schedule conflict.
+
+Two transfers conflict if their intervals overlap OR are within one unit
+of separation.
+
+The reference implementation models each interval [a, b] as an effective
+interval [a, b+1] and uses a sweep-line approach.
+
+Input Format:
+- First integer: n (number of intervals)
+- Second integer: UNKNOWN standalone parameter (meaning not established)
+- Next 2*n integers: n interval pairs (start, end)
+- NO test case count
+"""
+
+import sys
+
+
 def min_schedules(intervals: list) -> int:
+    """Calculate minimum number of schedules needed."""
+    if not intervals:
+        return 0
     events = []
     for start, end in intervals:
         events.append((start, 1))
         events.append((end + 2, -1))
     events.sort(key=lambda x: (x[0], x[1]))
-    
     current = 0
     max_overlap = 0
     for _, delta in events:
         current += delta
         max_overlap = max(max_overlap, current)
     return max_overlap
+
+
+def solve():
+    """Read input from stdin and output the result."""
+    data = sys.stdin.read().strip().split()
+    if not data:
+        return
+    n = int(data[0])
+    if len(data) < 2 + 2 * n:
+        return
+    # Skip the standalone parameter at data[1]
+    intervals = []
+    for i in range(n):
+        start = int(data[2 + 2 * i])
+        end = int(data[2 + 2 * i + 1])
+        intervals.append((start, end))
+    result = min_schedules(intervals)
+    sys.stdout.write(str(result))
+
+
+if __name__ == "__main__":
+    solve()
 ```
 
 ### Test Input (Official Sample 1)
@@ -227,7 +363,7 @@ def min_schedules(intervals: list) -> int:
 2
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 2
 ```
@@ -246,7 +382,7 @@ def min_schedules(intervals: list) -> int:
 2
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 2
 ```
@@ -292,12 +428,32 @@ Use an optimized array-based linked list (O(n) target):
 ### Space Complexity: O(n)
 - Arrays for prev, next, alive, infected
 
-### Source Code
+### Source Code (q4_infected_conversations.py)
 ```python
-# q4_infected_conversations.py
+#!/usr/bin/env python3
+"""
+Infected Conversations (findTime)
+
+Problem:
+Given a string representing a conversation and an infected character,
+simulate a process where each second, all infected characters simultaneously
+terminate their left neighbor. Terminations within a second happen
+simultaneously. Return the number of seconds until no more terminations
+can occur.
+
+Input Format:
+- Exactly two tokens: conversation string and infected character
+- NO test case count
+"""
+
+import sys
+
+
 def find_time(s: str, infected_char: str) -> int:
+    """Simulate simultaneous termination process efficiently."""
     n = len(s)
-    if n == 0: return 0
+    if n == 0:
+        return 0
     prev = [i - 1 for i in range(n)]
     nxt = [i + 1 if i + 1 < n else -1 for i in range(n)]
     alive = [True] * n
@@ -311,15 +467,36 @@ def find_time(s: str, infected_char: str) -> int:
             left = prev[pos]
             if left != -1 and alive[left]:
                 to_remove.add(left)
-        if not to_remove: break
+        if not to_remove:
+            break
         for pos in to_remove:
             alive[pos] = False
             left, right = prev[pos], nxt[pos]
-            if left != -1: nxt[left] = right
-            if right != -1: prev[right] = left
+            if left != -1:
+                nxt[left] = right
+            if right != -1:
+                prev[right] = left
         current_infected = [pos for pos in current_infected if alive[pos]]
         seconds += 1
+    
     return seconds
+
+
+def solve():
+    """Read input from stdin and output the result."""
+    data = sys.stdin.read().strip().split()
+    if not data:
+        return
+    if len(data) < 2:
+        return
+    s = data[0]
+    infected_char = data[1]
+    result = find_time(s, infected_char)
+    sys.stdout.write(str(result))
+
+
+if __name__ == "__main__":
+    solve()
 ```
 
 ### Test Input (Official Sample 1)
@@ -332,7 +509,7 @@ bbbb b
 1
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 1
 ```
@@ -347,7 +524,7 @@ abcd e
 0
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 0
 ```
@@ -362,7 +539,7 @@ abcdaed d
 3
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 3
 ```
@@ -383,7 +560,7 @@ Convert an integer to its Roman numeral representation using standard subtractiv
 Use greedy algorithm with predefined value-symbol pairs in descending order including subtractive combinations (CM=900, CD=400, XC=90, XL=40, IX=9, IV=4). Repeatedly subtract the largest possible value and append its symbol until the number becomes 0.
 
 ### Note on Input Constraints
-The original reference report mentions values up to 1000 but does not explicitly state the official input constraint range. The implementation uses the standard Roman numeral range of 1-3999 (since 4000+ requires overline notation not commonly used). This is documented as the implementation's assumption, not as an officially verified constraint.
+The original reference report mentions values up to 1000 but does not explicitly state the official input constraint range. The implementation uses the standard Roman numeral range of 1-3999. This is the implementation's assumption based on standard Roman numeral conventions, not an officially verified constraint from the original question statement.
 
 ### Algorithm Explanation
 1. Define values = [(1000,'M'), (900,'CM'), (500,'D'), (400,'CD'), (100,'C'), (90,'XC'), (50,'L'), (40,'XL'), (10,'X'), (9,'IX'), (5,'V'), (4,'IV'), (1,'I')]
@@ -396,14 +573,31 @@ The original reference report mentions values up to 1000 but does not explicitly
 ### Space Complexity: O(1)
 - Output bounded by 15 characters
 
-### Source Code
+### Source Code (q5_roman_numerals.py)
 ```python
-# q5_roman_numerals.py
+#!/usr/bin/env python3
+"""
+Integer to Roman Numeral Conversion
+
+Problem: Convert an integer to its Roman numeral representation.
+
+Note on Input Constraints:
+The original reference report mentions values up to 1000 but does not
+explicitly state the official input constraint range. The implementation
+uses the standard Roman numeral range of 1-3999. This is documented as
+the implementation's assumption, not an officially verified constraint.
+"""
+
+import sys
+
+
 def int_to_roman(num: int) -> str:
+    """Convert an integer to Roman numeral."""
     values = [
         (1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'),
         (100, 'C'), (90, 'XC'), (50, 'L'), (40, 'XL'),
-        (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')
+        (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'),
+        (1, 'I')
     ]
     result = []
     for value, symbol in values:
@@ -414,6 +608,29 @@ def int_to_roman(num: int) -> str:
         if num == 0:
             break
     return ''.join(result)
+
+
+def solve():
+    """Read input from stdin and output the result."""
+    data = sys.stdin.read().strip().split()
+    if not data:
+        return
+    t = int(data[0])
+    idx = 1
+    results = []
+    for _ in range(t):
+        if idx < len(data):
+            num = int(data[idx])
+            idx += 1
+            if num < 1 or num > 3999:
+                results.append("Invalid input (range 1-3999)")
+            else:
+                results.append(int_to_roman(num))
+    sys.stdout.write('\n'.join(results))
+
+
+if __name__ == "__main__":
+    solve()
 ```
 
 ### Test Input
@@ -445,7 +662,7 @@ CDXLIV
 MMXXIV
 ```
 
-### Actual Program Output
+### Actual Program Output (from execution log)
 ```
 I
 IV
@@ -469,8 +686,8 @@ evidence/execution_logs/q5_output.txt
 ## GitHub Repository
 - **URL**: https://github.com/surajsrinivas27/skill-programming-lab-assignment
 - **Account**: surajsrinivas27
-- **Branch**: main
-- **Latest Commit**: (will be updated after push)
+- **Branch**: master
+- **Latest Commit**: 2283541ef06b9887fdd483dc8c03a4d7fc3a1bf5
 
 ### Repository Contents
 - q1_substring_removal_game.py
@@ -479,9 +696,9 @@ evidence/execution_logs/q5_output.txt
 - q4_infected_conversations.py
 - q5_roman_numerals.py
 - tests/test_q1.py through test_q5.py
-- tests/samples/ (input files including official samples)
+- tests/samples/ (official sample input files)
 - docs/APPROACHES.md, ASSUMPTIONS.md, REPORT_DATA.md
-- evidence/execution_logs/ (output logs)
+- evidence/execution_logs/ (actual output logs)
 - README.md
 - requirements.txt
 - .gitignore
@@ -490,7 +707,7 @@ evidence/execution_logs/q5_output.txt
 
 ## Declaration
 
-I hereby declare that the work submitted in this assignment is my own original work. I have not copied any code or solutions from other students or external sources. All algorithms, implementations, and documentation have been developed independently based on my understanding of the problems, using the reference report as the authoritative source for problem descriptions and input formats.
+I hereby declare that the work submitted in this assignment is my own original work. I have not copied any code or solutions from other students or external sources. All algorithms, implementations, and documentation have been developed independently based on my understanding of the problems, using the reference report as the authoritative source for problem descriptions and input formats. The execution logs included as evidence are genuine outputs from running the programs with the sample inputs.
 
 **Student Signature**: _________________________
 

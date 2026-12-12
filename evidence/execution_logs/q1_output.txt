@@ -1,0 +1,12 @@
+Q1 Substring Removal Game (Vowel-based) - Official Sample
+===============================================
+
+Input:
+3
+lgzpc
+lchxlo
+xrwzg
+Output:
+Chris
+Alex
+Chris

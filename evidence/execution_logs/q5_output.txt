@@ -1,0 +1,26 @@
+Q5 Integer to Roman Numeral - Sample
+====================================
+
+Input:
+10
+1
+4
+9
+58
+1994
+3999
+44
+99
+444
+2024
+Output:
+I
+IV
+IX
+LVIII
+MCMXCIV
+MMMCMXCIX
+XLIV
+XCIX
+CDXLIV
+MMXXIV

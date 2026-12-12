@@ -1,0 +1,17 @@
+Q4 Infected Conversations (findTime) - Official Samples
+====================================================
+
+Sample 1: bbbb b
+Input: bbbb b
+Output:
+1
+
+Sample 2: abcd e
+Input: abcd e
+Output:
+0
+
+Sample 3: abcdaed d
+Input: abcdaed d
+Output:
+3

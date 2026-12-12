@@ -39,7 +39,6 @@ Thumbs.db
 
 # Logs
 *.log
-evidence/execution_logs/*.txt
 
 # Test coverage
 .coverage
